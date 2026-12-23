@@ -11,7 +11,7 @@ shutil.copyfile(font / 'LICENSE', out / 'lib/fonts/LICENSE.txt')
 css = (font / 'flar.css').read_text().replace('Commissioner Variable', 'Commissioner').replace('./files/', 'fonts/')
 (out / 'lib/pismo.css').write_text(css)
 (here / 'racun.js').write_text(''.join(f.read_text() for f in sorted((here / 'racun').glob('[0-9]*.js'))))  # računanje je pisano u delovima
-for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
+for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
 for f in (here / 'ikone').iterdir(): shutil.copyfile(f, out / f.name)
 h = (here / 'index.html').read_text()
 def rep(a, b):
