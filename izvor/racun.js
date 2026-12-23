@@ -991,4 +991,6 @@ Racun.jedinice = (() => {
     const pun = Lt ? Lt.slice(0, -1) : prikaz(O); return { koraci: K, oblici: F.map(f => pun + f), rez: [pun + F[0]], provereno: true, napomena: r.d?.some(Boolean) && !Object.values(OSN).some(q => isto(r.d, q)) && !SLOZ.some(q => isto(r.d, q[1])) && !isto(r.d, [0, 1, 0, 0, 0]) ? 'Jedinica rezultata nije uobičajena. Proveri da li je uz svaku zadatu vrednost upisana jedinica.' : '' } } catch (e) { return null } }
   /* isti red bez jedinica, u osnovnim jedinicama, za proveru postupka */
   function bez(t, iznad = []) { try { const T = razvi(t), D = zadato(iznad), P = []; let s = [], bilo = false; const zav = () => { if (!s.length) return; const m = ime(s, 0), O = !P.length && m && m[1] === s.length ? null : delovi(s, D); if (O) { bilo = true; P.push(zaRacun(O)) } else P.push(s.join(' ')); s = [] }; for (const o of T) if (/^(=|\\approx)$/.test(o)) { zav(); P.push(o) } else s.push(o); zav(); return bilo ? P.join(' ') : t } catch { return t } }
-  return { resi, bez } })();
+  /* vrednost sa jedinicom: [kratko, puno], svako počinje sa = ili ≈ */
+  const vel = (v, j) => zapis(v, OSN[j], '', []);
+  return { resi, bez, vel } })();
