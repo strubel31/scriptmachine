@@ -5,25 +5,27 @@ shutil.rmtree(out, ignore_errors=True); (out / 'lib/fonts').mkdir(parents=True)
 ml = mods / 'mathlive'
 for f in ('mathlive.min.js', 'mathlive-static.css', 'LICENSE.txt'): shutil.copyfile(ml / f, out / 'lib' / f)
 for f in (ml / 'fonts').iterdir(): shutil.copyfile(f, out / 'lib/fonts' / f.name)
-golos = mods / '@fontsource-variable/golos-text'
-for f in (golos / 'files').glob('*wght-normal.woff2'): shutil.copyfile(f, out / 'lib/fonts' / f.name)
-css = (golos / 'index.css').read_text().replace('Golos Text Variable', 'Golos Text').replace('./files/', 'fonts/')
-(out / 'lib/golos.css').write_text(css)
-for f in ('formule.js', 'govor.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
+font = mods / '@fontsource-variable/commissioner'
+for f in (font / 'files').glob('*flar-normal.woff2'): shutil.copyfile(f, out / 'lib/fonts' / f.name)
+shutil.copyfile(font / 'LICENSE', out / 'lib/fonts/LICENSE.txt')
+css = (font / 'flar.css').read_text().replace('Commissioner Variable', 'Commissioner').replace('./files/', 'fonts/')
+(out / 'lib/pismo.css').write_text(css)
+(here / 'racun.js').write_text(''.join(f.read_text() for f in sorted((here / 'racun').glob('[0-9]*.js'))))  # računanje je pisano u delovima
+for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
 for f in (here / 'ikone').iterdir(): shutil.copyfile(f, out / f.name)
 h = (here / 'index.html').read_text()
 def rep(a, b):
     global h
     assert a in h, a
     h = h.replace(a, b)
-h = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>', '<link rel="stylesheet" href="lib/golos.css">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="ikona-192.png">\n<meta name="theme-color" content="#1747b5">', h)
+h = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>', '<link rel="stylesheet" href="lib/pismo.css">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="ikona-192.png">\n<meta name="theme-color" content="#1f5a47">', h)
 rep('https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js', 'lib/mathlive.min.js')
 rep('https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css', 'lib/mathlive-static.css')
 rep("'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts'", "new URL('lib/fonts',location.href).href")
 rep('<script src="formule.js"></script>', '<script src="formule.js"></script>\n<script src="sync-github.js"></script>')
 assert 'https://cdn' not in h and 'googleapis' not in h
 (out / 'index.html').write_text(h)
-(out / 'manifest.webmanifest').write_text(json.dumps({'name': 'scriptmachine', 'short_name': 'scriptmachine', 'description': 'Sveska za jednačine', 'lang': 'sr-Latn', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#1747b5', 'theme_color': '#1747b5',
+(out / 'manifest.webmanifest').write_text(json.dumps({'name': 'scriptmachine', 'short_name': 'scriptmachine', 'description': 'Sveska za jednačine', 'lang': 'sr-Latn', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#1f5a47', 'theme_color': '#1f5a47',
     'icons': [{'src': 'ikona-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'ikona-512.png', 'sizes': '512x512', 'type': 'image/png'}, {'src': 'ikona-maska.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, ensure_ascii=False, indent=1))
 files = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and p.name not in ('LICENSE.txt', 'index.html'))
 ver = hashlib.sha256(b''.join((out / f).read_bytes() for f in files + ['index.html']) + (here / 'sw.js').read_bytes()).hexdigest()[:10]
