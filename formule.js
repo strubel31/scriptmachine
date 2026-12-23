@@ -54,8 +54,8 @@ Vrednost kosinusa 60 stepeni | \cos\frac{\pi}{3}=\frac{1}{2}
 Vrednost tangensa 30 stepeni | \tg\frac{\pi}{6}=\frac{\sqrt{3}}{3}
 Vrednost tangensa 45 stepeni | \tg\frac{\pi}{4}=1
 Vrednost tangensa 60 stepeni | \tg\frac{\pi}{3}=\sqrt{3}
-Jednačina sa sinusom, rešenje | \sin x=a\Rightarrow x=\left(-1\right)^k\arcsin a+k\pi,\;k\in\mathbb{Z}
-Jednačina sa kosinusom, rešenje | \cos x=a\Rightarrow x=\pm\arccos a+2k\pi,\;k\in\mathbb{Z}
+Jednačina sa sinusom, rešenje | \sin x=a\Rightarrow x=\left(-1\right)^k\arcsin a+k\pi,\;k\in\mathbb{Z},\;\left|a\right|\le1
+Jednačina sa kosinusom, rešenje | \cos x=a\Rightarrow x=\pm\arccos a+2k\pi,\;k\in\mathbb{Z},\;\left|a\right|\le1
 Jednačina sa tangensom, rešenje | \tg x=a\Rightarrow x=\arctg a+k\pi,\;k\in\mathbb{Z}
 Zbir arkus sinusa i arkus kosinusa | \arcsin x+\arccos x=\frac{\pi}{2}
 Pomoćni ugao, zbir sinusa i kosinusa | a\sin x+b\cos x=\sqrt{a^2+b^2}\sin\left(x+\varphi\right),\;\cos\varphi=\frac{a}{\sqrt{a^2+b^2}},\;\sin\varphi=\frac{b}{\sqrt{a^2+b^2}}
@@ -82,16 +82,16 @@ Proizvod stepena iste osnove | a^m\cdot a^n=a^{m+n}
 Količnik stepena iste osnove | \frac{a^m}{a^n}=a^{m-n}
 Stepen stepena | \left(a^m\right)^n=a^{m\cdot n}
 Negativan stepen | a^{-n}=\frac{1}{a^n}
-Koren kao stepen | \sqrt[n]{a^m}=a^{\frac{m}{n}}
+Koren kao stepen | \sqrt[n]{a^m}=a^{\frac{m}{n}},\;a>0
 Koren iz kvadrata, apsolutna vrednost | \sqrt{a^2}=\left|a\right|
 Logaritam proizvoda | \log_a\left(xy\right)=\log_a x+\log_a y
 Logaritam količnika | \log_a\frac{x}{y}=\log_a x-\log_a y
-Logaritam stepena | \log_a x^r=r\log_a x
+Logaritam stepena | \log_a x^r=r\log_a x,\;x>0
 Promena osnove logaritma | \log_a x=\frac{\log_b x}{\log_b a}
 Definicija logaritma | a^{\log_a x}=x
-Nejednakost aritmetičke i geometrijske sredine | \frac{a+b}{2}\ge\sqrt{ab}
+Nejednakost aritmetičke i geometrijske sredine | \frac{a+b}{2}\ge\sqrt{ab},\;a,b\ge0
 Nejednakost trougla | \left|a+b\right|\le\left|a\right|+\left|b\right|
-Bernulijeva nejednakost | \left(1+x\right)^n\ge1+nx,\;x>-1
+Bernulijeva nejednakost | \left(1+x\right)^n\ge1+nx,\;x>-1,\;n\in\mathbb{N}
 Aritmetički niz, opšti član | a_n=a_1+\left(n-1\right)d
 Aritmetički niz, zbir | S_n=\frac{n}{2}\left(a_1+a_n\right)
 Geometrijski niz, opšti član | a_n=a_1q^{n-1}
@@ -161,11 +161,11 @@ Broj e, limes niza | \lim_{n\to\infty}\left(1+\frac{1}{n}\right)^n=e
 Broj e, limes funkcije | \lim_{x\to0}\left(1+x\right)^{\frac{1}{x}}=e
 Limes sa logaritmom | \lim_{x\to0}\frac{\ln\left(1+x\right)}{x}=1
 Limes sa eksponencijalnom funkcijom | \lim_{x\to0}\frac{e^x-1}{x}=1
-Limes a na x | \lim_{x\to0}\frac{a^x-1}{x}=\ln a
+Limes a na x | \lim_{x\to0}\frac{a^x-1}{x}=\ln a,\;a>0
 Limes sa stepenom | \lim_{x\to0}\frac{\left(1+x\right)^{\alpha}-1}{x}=\alpha
 Limes n-tog korena iz n | \lim_{n\to\infty}\sqrt[n]{n}=1
-Lopitalovo pravilo, za 0/0 ili ∞/∞ | \lim_{x\to a}\frac{f\left(x\right)}{g\left(x\right)}=\lim_{x\to a}\frac{f'\left(x\right)}{g'\left(x\right)}
-Štolcova teorema, limes niza, kad bₙ raste u beskonačnost | \lim_{n\to\infty}\frac{a_n}{b_n}=\lim_{n\to\infty}\frac{a_{n+1}-a_n}{b_{n+1}-b_n}
+Lopitalovo pravilo, za 0/0 ili ∞/∞, ako desni limes postoji | \lim_{x\to a}\frac{f\left(x\right)}{g\left(x\right)}=\lim_{x\to a}\frac{f'\left(x\right)}{g'\left(x\right)}
+Štolcova teorema, limes niza, kad bₙ raste u beskonačnost i desni limes postoji | \lim_{n\to\infty}\frac{a_n}{b_n}=\lim_{n\to\infty}\frac{a_{n+1}-a_n}{b_{n+1}-b_n}
 Definicija limesa niza | \left(\forall\varepsilon>0\right)\left(\exists n_0\in\mathbb{N}\right)\left(\forall n\ge n_0\right)\left|a_n-L\right|<\varepsilon
 # Izvodi
 Definicija izvoda | f'\left(x\right)=\lim_{h\to0}\frac{f\left(x+h\right)-f\left(x\right)}{h}
@@ -187,7 +187,7 @@ Izvod hiperboličkog kosinusa | \left(\cosh x\right)'=\sinh x
 Izvod proizvoda | \left(u\cdot v\right)'=u'v+uv'
 Izvod količnika | \left(\frac{u}{v}\right)'=\frac{u'v-uv'}{v^2}
 Izvod složene funkcije | \left(f\left(g\left(x\right)\right)\right)'=f'\left(g\left(x\right)\right)\cdot g'\left(x\right)
-Izvod inverzne funkcije | \left(f^{-1}\right)'\left(y\right)=\frac{1}{f'\left(x\right)}
+Izvod inverzne funkcije, y = f(x) | \left(f^{-1}\right)'\left(y\right)=\frac{1}{f'\left(x\right)}
 Jednačina tangente na grafik | y-f\left(x_0\right)=f'\left(x_0\right)\left(x-x_0\right)
 Jednačina normale na grafik | y-f\left(x_0\right)=-\frac{1}{f'\left(x_0\right)}\left(x-x_0\right)
 Lagranžova teorema o srednjoj vrednosti | f'\left(c\right)=\frac{f\left(b\right)-f\left(a\right)}{b-a}
@@ -208,10 +208,10 @@ Integral eksponencijalne funkcije | \int e^x\,dx=e^x+C
 Integral a na x | \int a^x\,dx=\frac{a^x}{\ln a}+C
 Integral logaritma | \int\ln x\,dx=x\ln x-x+C
 Integral koji daje arkus tangens | \int\frac{dx}{x^2+a^2}=\frac{1}{a}\arctg\frac{x}{a}+C
-Integral koji daje arkus sinus | \int\frac{dx}{\sqrt{a^2-x^2}}=\arcsin\frac{x}{a}+C
+Integral koji daje arkus sinus | \int\frac{dx}{\sqrt{a^2-x^2}}=\arcsin\frac{x}{a}+C,\;a>0
 Integral razlike kvadrata | \int\frac{dx}{x^2-a^2}=\frac{1}{2a}\ln\left|\frac{x-a}{x+a}\right|+C
 Integral sa korenom, dugi logaritam | \int\frac{dx}{\sqrt{x^2+a^2}}=\ln\left|x+\sqrt{x^2+a^2}\right|+C
-Integral korena a na kvadrat minus x na kvadrat | \int\sqrt{a^2-x^2}\,dx=\frac{x}{2}\sqrt{a^2-x^2}+\frac{a^2}{2}\arcsin\frac{x}{a}+C
+Integral korena a na kvadrat minus x na kvadrat | \int\sqrt{a^2-x^2}\,dx=\frac{x}{2}\sqrt{a^2-x^2}+\frac{a^2}{2}\arcsin\frac{x}{a}+C,\;a>0
 Integral eksponencijalne funkcije i sinusa | \int e^{ax}\sin bx\,dx=\frac{e^{ax}\left(a\sin bx-b\cos bx\right)}{a^2+b^2}+C
 Integral eksponencijalne funkcije i kosinusa | \int e^{ax}\cos bx\,dx=\frac{e^{ax}\left(a\cos bx+b\sin bx\right)}{a^2+b^2}+C
 Parcijalna integracija | \int u\,dv=uv-\int v\,du
@@ -282,7 +282,7 @@ Osnovni zakon rotacije, moment inercije | M=I\alpha
 Kinetička energija rotacije | E_{k}=\frac{I\omega^2}{2}
 Štajnerova teorema, moment inercije | I=I_{cm}+md^2
 Moment inercije diska | I=\frac{1}{2}mr^2
-Moment inercije lopte | I=\frac{2}{5}mr^2
+Moment inercije pune lopte | I=\frac{2}{5}mr^2
 Moment inercije štapa kroz centar | I=\frac{1}{12}ml^2
 # Oscilacije i talasi
 Hukov zakon, sila opruge | F=-kx
@@ -308,9 +308,9 @@ Doplerov efekat | f'=f\frac{c\pm v_p}{c\mp v_i}
 Snelov zakon prelamanja svetlosti, sinus | n_1\sin\alpha=n_2\sin\beta
 # Toplota i fluidi
 Jednačina idealnog gasa | pV=nRT
-Prvi princip termodinamike | Q=\Delta U+A
+Prvi princip termodinamike, A je rad koji gas izvrši | Q=\Delta U+A
 Količina toplote | Q=mc\Delta T
-Koeficijent iskorišćenja Karnoovog ciklusa | \eta=1-\frac{T_2}{T_1}
+Koeficijent iskorišćenja Karnoovog ciklusa, T₂ je hladniji rezervoar | \eta=1-\frac{T_2}{T_1}
 Hidrostatički pritisak | p=\rho gh
 Arhimedov zakon, sila potiska | F_p=\rho gV
 Jednačina kontinuiteta | S_1v_1=S_2v_2
@@ -370,7 +370,7 @@ Reaktivna snaga, sinus | Q=UI\sin\varphi
 Prividna snaga | S=UI=\sqrt{P^2+Q^2}
 # Elektronika
 Struja diode, Šoklijeva jednačina | I_D=I_S\left(e^{\frac{U_D}{nU_T}}-1\right)
-Termički napon | U_T=\frac{kT}{q}\approx26\,\mathrm{mV}
+Termički napon na sobnoj temperaturi | U_T=\frac{kT}{q}\approx26\,\mathrm{mV}
 Dinamička otpornost diode | r_d=\frac{nU_T}{I_D}
 Bipolarni tranzistor, struje | I_E=I_C+I_B
 Bipolarni tranzistor, strujno pojačanje | I_C=\beta I_B

@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>scriptmachine</title>
-<meta name="claude:search" content="A notebook app for STEM subjects, in Serbian. A person types text and equations in the same line, and the app recognises equations as they are typed. It solves limits, derivatives, integrals, matrices, equations and systems offline, as a result, a full procedure or hints, checks the person\'s own steps, makes similar exercises and plots functions. It has a searchable library of math, physics and electronics formulas, dictation, and custom typing shortcuts. Notes are grouped by subject and kept across devices. Looks like squared school paper with a red margin line and a board-green cover. Also: math notes, equation editor, study notebook, solver.">
+<meta name="claude:search" content="A notebook app for STEM subjects, in Serbian. A person types text and equations in the same line, and the app recognises equations as they are typed. It solves limits, derivatives, integrals, matrices, equations and systems offline, as a result, a full procedure or hints, checks the person\'s own steps, makes similar exercises and plots functions. It has a searchable library of math, physics and electronics formulas, dictation, and custom typing shortcuts. Notes are grouped by subject and kept across devices. Looks like squared school paper with a red margin line and a navy blue cover. Also: math notes, equation editor, study notebook, solver.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,wght@0..100,400..700&display=swap">
 <style>
 :root{color-scheme:light dark;
---paper:light-dark(#fff,#15231e);--ink:light-dark(#16211d,#eaf1ec);--soft:light-dark(#50615a,#a5b9b0);
---grid:light-dark(#e2ece7,#1e2f29);--rule:light-dark(#c4d3cc,#36493f);--marg:light-dark(#df8a81,#8a4d45);
---cover:light-dark(#1f5a47,#0e1915);--cover2:light-dark(#17473a,#1b2c25);--onc:light-dark(#fff,#eaf1ec);--onc2:light-dark(#c5ddd2,#a5b9b0);
---act:light-dark(#1f5a47,#9fd4bd);--onact:light-dark(#fff,#0e1915);
---key:light-dark(#fff,#22362f);--pad:light-dark(#e8f0ec,#101c18);--accent:light-dark(#bf3328,#ff9b8c);--focus:light-dark(#1f5a47,#9fd4bd);--m:52px}
+--paper:light-dark(#fff,#101b38);--ink:light-dark(#141d33,#edf1fb);--soft:light-dark(#4d5a78,#a9b6d8);
+--grid:light-dark(#e1e7f4,#1a294f);--rule:light-dark(#bfcbe2,#34477d);--marg:light-dark(#df8a81,#95525c);
+--cover:light-dark(#17305f,#0a1227);--cover2:light-dark(#10244a,#17254d);--onc:light-dark(#fff,#edf1fb);--onc2:light-dark(#c3d0ea,#a9b6d8);
+--act:light-dark(#1c3c7c,#a3beff);--onact:light-dark(#fff,#0a1227);
+--key:light-dark(#fff,#223365);--pad:light-dark(#e7edf8,#0c152d);--accent:light-dark(#bf3328,#ff9b8c);--focus:light-dark(#1c3c7c,#a3beff);--m:52px}
+:root[data-tema=svetla]{color-scheme:light!important}:root[data-tema=tamna]{color-scheme:dark!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -29,7 +30,7 @@ h1,h2,#title,.k-h .t{font-variation-settings:"FLAR" 100}
 aside{background:var(--cover);color:var(--onc);display:flex;flex-direction:column;height:100%;overflow:hidden}
 aside header{padding:18px 16px 12px}
 /* nalepnica sa korica sveske */
-h1{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:600;background:#fff;color:#1a4a3b;border-radius:5px;padding:14px 14px 12px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #8fb3a5}
+h1{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:600;background:#fff;color:#17305f;border-radius:5px;padding:14px 14px 12px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #8ea3cc}
 #q{width:100%;height:44px;border:0;border-radius:6px;padding:0 12px;background:var(--cover2);color:var(--onc)}
 #q::placeholder{color:var(--onc2)}
 aside :focus-visible{outline-color:#fff}
@@ -41,11 +42,11 @@ aside :focus-visible{outline-color:#fff}
 .note{display:block;width:100%;text-align:left;padding:8px 8px 8px 44px;color:var(--onc);line-height:1.3;overflow-wrap:anywhere}
 .note small{display:block;color:var(--onc2);font-size:13px}
 .note:hover{background:var(--cover2)}
-.note[aria-current=true]{background:light-dark(#fff,#2b463c);color:var(--ink)}.note[aria-current=true] small{color:var(--soft)}
+.note[aria-current=true]{background:light-dark(#fff,#2a3f7a);color:var(--ink)}.note[aria-current=true] small{color:var(--soft)}
 aside footer{padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--cover2);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
 #state{font-size:13px;color:var(--onc2)}
 #gear{margin-right:-12px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.ex{background:#fff;color:#1a4a3b;font-weight:500}
+.ex{background:#fff;color:#17305f;font-weight:500}
 
 main{display:grid;grid-template:auto minmax(0,1fr) auto auto auto/auto minmax(0,1fr);height:100%;overflow:hidden}
 #dock{grid-area:1/1;display:flex;gap:4px;padding:6px 0 6px 12px;border-bottom:1px solid var(--rule)}
@@ -57,13 +58,13 @@ main{display:grid;grid-template:auto minmax(0,1fr) auto auto auto/auto minmax(0,
 #eq,#solve{background:var(--act);color:var(--onact);font-weight:500}
 #solve{background:none;color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
 #back{display:none}
-#sheet{overflow-y:auto;background-color:var(--paper);background-image:linear-gradient(90deg,transparent calc(var(--m) - 9px),var(--marg) calc(var(--m) - 9px),var(--marg) calc(var(--m) - 7px),transparent calc(var(--m) - 7px)),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,24px 24px,24px 24px;background-attachment:local;padding:20px clamp(12px,3vw,40px) 40vh 0;cursor:text}
+#sheet{overflow-y:auto;background-color:var(--paper);background-image:linear-gradient(90deg,transparent calc(var(--m) - 9px),var(--marg) calc(var(--m) - 9px),var(--marg) calc(var(--m) - 7px),transparent calc(var(--m) - 7px)),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,24px 24px,24px 24px;background-attachment:local;padding:20px clamp(12px,3vw,40px) 0 0;cursor:text}#lines{padding-bottom:40vh}
 #head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 10px;padding-left:var(--m)}
 #title{flex:1 1 260px;border:0;background:none;font-size:32px;line-height:1.1;font-weight:600;padding:4px 0;height:50px}
 #title::placeholder{color:var(--soft);opacity:.75}
 #subj{height:44px;border:0;border-radius:6px;background:var(--paper);color:var(--soft);padding:0 6px;max-width:100%}
 .line{position:relative;padding:5px 0 5px var(--m);min-height:38px;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
-.line.cilj{background:linear-gradient(90deg,transparent var(--m),light-dark(#e6f1ec,#1d342b) var(--m))}
+.line.cilj{background:linear-gradient(90deg,transparent var(--m),light-dark(#e6edfa,#1a2b58) var(--m))}
 .t{outline:none;white-space:pre-wrap}
 .t:empty{display:inline-block;min-width:10px;height:1.3em;vertical-align:middle}
 .line.only .t:empty{min-width:min(100%,260px)}
@@ -76,7 +77,7 @@ main{display:grid;grid-template:auto minmax(0,1fr) auto auto auto/auto minmax(0,
 .oz svg,.z svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .oz.ok,.oz.greska,.oz.pazi,.oz.ne{opacity:1}.oz.ok,.z.ok{color:var(--act)!important}.oz.greska,.z.greska,.oz.pazi,.z.pazi{color:var(--accent)!important}
 math-field{display:inline-block;max-width:calc(100% - 26px);font-size:21px;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:5px;padding:1px 4px;min-width:26px;vertical-align:middle;
---caret-color:var(--accent);--selection-background-color:light-dark(#c9e3d8,#34584a);--selection-color:var(--ink);--contains-highlight-background-color:transparent;--placeholder-color:var(--accent);--smart-fence-color:var(--soft)}
+--caret-color:var(--accent);--selection-background-color:light-dark(#c8d8f7,#35508f);--selection-color:var(--ink);--contains-highlight-background-color:transparent;--placeholder-color:var(--accent);--smart-fence-color:var(--soft)}
 math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:none}
 math-field:focus-within{border-color:var(--focus);background:var(--paper);outline:none}
 math-field.empty{border:1px dashed var(--soft);min-width:44px}
@@ -94,7 +95,8 @@ math-field.empty{border:1px dashed var(--soft);min-width:44px}
 #resb small{color:var(--soft);font-size:14px;display:block}
 .zad{font-size:21px;overflow-x:auto;padding:2px 0}
 .akc{display:flex;flex-wrap:wrap;gap:6px}.akc button{background:var(--pad);min-height:40px;font-size:15px}.akc button[aria-pressed=true]{background:var(--act);color:var(--onact)}
-.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{flex:1;padding:0 6px;border-radius:0;font-size:15px}.seg button[aria-pressed=true]{background:light-dark(#d8e9e1,#2b463c);font-weight:600}
+.nacin{display:flex;gap:4px;margin:6px 0 2px -10px}.nacin button{padding:0 10px;font-size:15px;color:var(--soft)}.nacin button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--act)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{flex:1;padding:0 6px;border-radius:0;font-size:15px}.seg button[aria-pressed=true]{background:light-dark(#d9e4f8,#2a3f7a);font-weight:600}
 .rez{font-size:22px;overflow-x:auto;padding:12px 14px;border:1.5px solid var(--ink);border-radius:4px}.rez>div+div{margin-top:8px}.rez small{margin-top:8px;font-size:14px}
 .kor{list-style:none;counter-reset:k;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.kor li{counter-increment:k;position:relative;padding-left:30px}.kor li::before{content:counter(k);position:absolute;left:0;top:0;color:var(--soft);font-weight:600}
 .ko{display:block;font-size:15px;line-height:1.4}.kt{font-size:19px;overflow-x:auto;padding:5px 0 3px;scrollbar-width:thin}
@@ -134,7 +136,7 @@ math-field.empty{border:1px dashed var(--soft);min-width:44px}
 
 dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--paper);color:var(--ink)}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#07120eb0}
+dialog::backdrop{background:rgb(5 10 25/.6)}
 dialog header{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 8px 16px;border-bottom:1px solid var(--rule)}
 dialog h2{margin:0;font-size:22px;font-weight:600}
 #body{overflow-y:auto;padding:14px 16px}
@@ -163,7 +165,7 @@ dialog h2{margin:0;font-size:22px;font-weight:600}
 @media(max-width:760px){:root{--m:40px}#fl .m{font-size:16px}
 #app,#app.sa-res{display:block}#app.sa-res[data-view=list] aside{display:flex}aside,main{position:absolute;inset:0}
 #app[data-view=list] main{display:none}#app[data-view=note] aside{display:none}
-#app.sa-res[data-view=note] #sheet{padding-bottom:70vh}
+#app.sa-res[data-view=note] #lines{padding-bottom:70vh}
 main{grid-template:auto minmax(0,1fr) auto auto auto auto/minmax(0,1fr)}
 #bar{grid-area:1/1;padding:4px 6px}#sheet,#empty{grid-area:2/1}#tip{grid-area:3/1}#dock{grid-area:4/1;padding:5px 6px;gap:5px;border:0;border-top:1px solid var(--rule);background:var(--paper)}#voice{grid-area:5/1}#pad{grid-area:6/1}
 #dock button{flex:1 1 0;padding:0 2px;font-size:15px;min-width:0}#dock #fx,#dock #mic{background:var(--pad)}#dock{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}main:has(#pad:not([hidden])) #dock,main:has(#voice:not([hidden])) #dock{padding-bottom:5px}
@@ -180,7 +182,7 @@ html,body{height:auto;overflow:visible;background:#fff;color:#000}
 #print{display:block;font-size:12pt}
 }
 #print.mere{display:block;position:absolute;left:-9999px;top:0;width:670px;font-size:16px}
-#print{--paper:#fff;--grid:#ddd;--soft:#444;--ink:#000;--act:#1f5a47;--accent:#bf3328}
+#print{--paper:#fff;--grid:#ddd;--soft:#444;--ink:#000;--act:#1c3c7c;--accent:#bf3328}
 #print h1{all:unset;display:block;font-size:20pt;font-weight:700;margin:0 0 2pt}#print .s{color:#444;margin:0 0 12pt}#print .p{margin:0 0 7pt;break-inside:avoid;overflow-wrap:anywhere;color:#000}
 #print .pk-h{font-size:15pt;font-weight:700;margin-top:10pt;break-after:avoid}#print .pk-l{padding-left:14pt;text-indent:-10pt}#print .pk-l::before{content:"•  "}#print .pk-v{border:1pt solid #000;border-radius:3pt;padding:5pt 8pt}#print .grafik{width:110mm;margin-top:4pt;border:.5pt solid #bbb}
 #print .x{display:inline-block;font-size:1.12em;color:#000;vertical-align:middle;margin:0 3px;text-indent:0}#print article+article{break-before:page}
@@ -286,6 +288,7 @@ let canStore=true;
 const persist=()=>{try{localStorage.setItem(bucket,JSON.stringify(S));canStore=true}catch{canStore=false}};
 const GH=!window.claude?.use&&typeof GithubSync==='object';let ghErr='';
 let col=null,ready=false,failed=false;const busy=new Set(),timers={},tries={};
+const primeniTemu=()=>{document.documentElement.dataset.tema={svetla:'svetla',uredjaj:''}[conf().tema]??'tamna'};
 const conf=()=>S.docs.settings||{kind:'settings',keys:{},slash:'frac',subjects:SUBJ};
 const keyOf=s=>conf().keys[s.id]??s.key;
 const notes=()=>Object.values(S.docs).filter(d=>d.kind==='note'&&!d.dead);
@@ -354,7 +357,7 @@ async function connect(){
 const ZNP={'Matematika':'∑','Fizika':'ω','Osnovi elektronike':'Ω','Osnovi računarske tehnike':'01','Algoritmi i strukture':'↻','Programiranje':'{ }'};
 const plain=n=>n.lines.map(l=>l.s.join(' ')).join(' ');
 const when=t=>new Date(t).toLocaleDateString('sr-Latn-RS',{day:'numeric',month:'short'});
-function drawList(){
+function drawList(){primeniTemu();
   const q=$('q').value.trim().toLowerCase(),box=$('list');box.replaceChildren();
   const all=notes().sort((a,b)=>b.updated-a.updated);let hits=0;
   for(const s of new Set([...conf().subjects,...all.map(n=>n.subject)])){
@@ -413,9 +416,9 @@ function textSeg(v){
   n.setAttribute('contenteditable','plaintext-only');if(n.contentEditable!=='plaintext-only')n.contentEditable='true';
   n.textContent=v;
   const sync=()=>{const[i,j]=idx(n);if(!n.textContent&&n.firstChild)n.replaceChildren();N.lines[i].s[j]=n.textContent;return[i,j]};
-  n.addEventListener('focus',()=>{waiting=null;last=idx(n);$('pad').hidden=true});
+  n.addEventListener('focus',()=>{waiting=null;last=idx(n);$('pad').hidden=true;ponudaT(n)});n.addEventListener('blur',()=>{if(tipL){tipL=null;$('tip').hidden=true}});
   n.addEventListener('input',e=>{
-    const[i,j]=sync(),t=n.textContent,k=t.indexOf('$');if(k<0&&e.inputType!=='historyUndo'&&!/^delete/.test(e.inputType||'')){if(!e.isComposing){if(autoVrsta(n)||autoMath(n))return}else setTimeout(()=>{if(n.isConnected&&n.textContent===t&&/[=^/_+*<>(]$/.test(t.slice(0,caretAt(n)[0]))){const c=caretAt(n)[0];n.blur();n.focus();caret(n,c);autoMath(n)}})}
+    const[i,j]=sync(),t=n.textContent,k=t.indexOf('$');ponudaT(n);if(k<0&&e.inputType!=='historyUndo'&&!/^delete/.test(e.inputType||'')){if(!e.isComposing){if(autoVrsta(n)||autoMath(n))return}else setTimeout(()=>{if(n.isConnected&&n.textContent===t&&/[=^/_+*<>(]$/.test(t.slice(0,caretAt(n)[0]))){const c=caretAt(n)[0];n.blur();n.focus();caret(n,c);autoMath(n)}})}
     if(k>=0&&!e.isComposing){N.lines[i].s[j]=t.slice(0,k)+t.slice(k+1);insertMath(i,j,k)}
     else if(k>=0)setTimeout(()=>{if(n.isConnected&&n.textContent.includes('$')){const k=n.textContent.indexOf('$');n.blur();N.lines[i].s[j]=n.textContent.replace('$','');insertMath(i,j,k)}});
     else changed()});
@@ -429,6 +432,7 @@ function textSeg(v){
     changed(true)});
   n.addEventListener('keydown',e=>{
     const[a,b]=caretAt(n),[i,j]=idx(n),len=n.textContent.length;
+    if(e.key==='Tab'&&!e.shiftKey){nudiT(n);if(tipL){e.preventDefault();e.stopPropagation();return tipL()}}
     if(e.key==='Backspace'&&!a&&!b){e.preventDefault();backFrom(i,j)}
     else if(e.key==='ArrowRight'&&!e.shiftKey&&a===len){e.preventDefault();step(i,j,1)}
     else if(e.key==='ArrowLeft'&&!e.shiftKey&&!b){e.preventDefault();step(i,j,-1)}
@@ -509,6 +513,8 @@ function special(k){
 function revert(){const x=exp;exp=null;mf.value=x.value;mf.position=x.pos;for(const c of x.key)mf.insert(c,{mode:'math',focus:true,feedback:false});mf.focus();fire();return x}
 /* Vraća true kada je znak već obrađen ovde. */
 function typed(ch){
+  /* cos^2x znači (cos x)², pa slovo ili zagrada posle broja izlaze iz stepena */
+  if(/^[\p{L}(]$/u.test(ch)&&mf.selectionIsCollapsed&&mf.position===mf.lastOffset-1&&/\\(?:sin|cos|tan|cot|ln|log|operatorname\{(?:\\mathrm\{)?(?:tg|ctg|sh|ch)\}?\})\^(?:\d|\{-?\d+\})$/.test(mf.value)){mf.executeCommand('moveAfterParent');buf='';exp=null}
   handled=true;if(recUTekst(ch))return true;if(ch===' '){const dupli=razmak===mf&&mf.position===mf.lastOffset;razmak=null;
     if(!(typedFrac===mf)&&!dupli){if(mf.position!==mf.lastOffset||!mf.selectionIsCollapsed){const p=mf.position;if(naKrajuGrupe()){mf.executeCommand('moveAfterParent');if(mf.position!==p){buf='';exp=null;return true}}}else{razmak=mf;buf='';exp=null;typedFrac=null;cekajRec();return true}}
     if(dupli){const[i,j]=idx(mf);N.lines[i].s[j]=mf.value;if(N.lines[i].s[j+1]===''){N.lines[i].s[j+1]=' ';redraw(i)}setTimeout(()=>place(i,j+1,'end'));changed();return true}}else razmak=null;
@@ -652,7 +658,7 @@ function drawPad(){
 
 /* ---------- Pametno kucanje: jednačina počne sama ----------
    „x=“, „5/9“, „x^“ ili „lim “ u tekstu prelaze u jednačinu. Backspace odmah posle vraća tekst. */
-const AUTO=[/(^|[\s(,:;=])((?:\d+(?:,\d+)?|\d*[a-zA-Zα-ω]|[a-zA-Z]\([a-zA-Z0-9]\)))( ?)([=^_])$/,/(^|[\s(:;])(\d+(?:,\d+)?|(?![iI]\/)\d*[a-zA-Z])()(\/)$/,/(^|[\s(:;])(\d+(?:,\d+)?|\d*[a-z])( ?)([+*<>])$/,/(^|[\s(:;])((?:arc)?(?:cos|tg|ctg)|lim|sqrt|ln|log|det|sin)()([ (])$/,/(^|[\s(,:;])([A-Z]{2,3})()(=)$/,/(^|[\s(,:;])([A-Z])()(\*)$/,/(^|[\s(,:;])([A-Z]\+)()([A-Z])$/,/^(\s*)([A-Z]-)()([A-Z0-9])$/];
+const AUTO=[/(^|[\s(,:;=])((?:\d+(?:,\d+)?|\d*[a-zA-Zα-ω]|[a-zA-Z]\([a-zA-Z0-9]\)))( ?)([=^_])$/,/(^|[\s(:;])(\d+(?:,\d+)?|(?![iI]\/)\d*[a-zA-Z])()(\/)$/,/(^|[\s(:;])(\d+(?:,\d+)?|\d*[a-z])( ?)([+*<>])$/,/(^|[\s(:;])((?:arc)?(?:cos|tg|ctg)|lim|sqrt|ln|log|det|sin)()([ (])$/,/(^|[\s(:;+=])((?:arc)?(?:cos|tg|ctg)|ln|log|sin)()(\^)$/,/(^|[\s(,:;])([A-Z]{2,3})()(=)$/,/(^|[\s(,:;])([A-Z])()(\*)$/,/(^|[\s(,:;])([A-Z]\+)()([A-Z])$/,/^(\s*)([A-Z]-)()([A-Z0-9])$/];
 const autoOn=()=>conf().auto!==false&&!/program|algorit/i.test(N.subject);
 let autoM=null,skip='';
 function autoMath(n){
@@ -677,6 +683,12 @@ function ponuda(){clearTimeout(tipT);tipT=setTimeout(nudi,220)}
 function nudi(){clearTimeout(tipT);tipV=null;const v0=mf?.isConnected&&document.activeElement===mf?mf.value.trim():'',v=/=$/.test(v0)?saMat(v0,idx(mf)[0]):v0;let kids=[];
     if(/[^=<>]=$/.test(v)&&mf.position===mf.lastOffset){const r=Racun.vrsta(v);if(!r.greska&&!r.sl.length&&r.A[0]){const q=Racun.resi(v);if(!q.greska&&q.rez.length===1&&!/text/.test(q.rez[0])){const z=q.rez[0].replace(/^[A-Z]=/,'').replace(/^(.*[^\\]=)(?=[^=]*$)/,(m)=>/^\\(lim|int|det|sum)|^A/.test(q.rez[0])?'':m),u=z.split(/\\approx |=/).map(s=>s.trim()).filter(Boolean);kids=[...new Set(u)].map((t,i)=>{const b=hold(el('button',{className:i?'':'prvi'},mk(t)),()=>ubaciV(t,/\\approx/.test(z)&&i===u.length-1&&u.length>1));b.setAttribute('aria-label','Ubaci rezultat');return b});if(u.length)tipV=()=>ubaciV(u[0])}}}
     $('tip').replaceChildren(...kids,...(kids.length?[hold(el('button',{textContent:'Postupak'}),()=>otvoriResi())]:[]));$('tip').hidden=!kids.length}
+/* Tekst koji je logički iskaz („za svako x iz A…“) nudi se kao formula */
+let tipL=null;
+function ponudaT(n){clearTimeout(tipT);tipT=setTimeout(()=>nudiT(n),250)}
+function nudiT(n){clearTimeout(tipT);tipL=tipV=null;$('tip').hidden=true;if(!n.isConnected||document.activeElement!==n)return;const[i,j]=idx(n),t=n.textContent;if(t.length<9)return;const L=Govor.logika(t,false);if(!L)return;
+  tipL=()=>{tipL=null;$('tip').hidden=true;if(!n.isConnected||n.textContent!==t)return;commit();N.lines[i].s.splice(j,1,t.slice(0,L.od),L.tex,t.slice(L.do));redraw(i);place(i,j+2,'end');changed(true);toast('Iskaz je zapisan znakovima.','Vrati',()=>travel(-1))};
+  const b=hold(el('button',{className:'prvi'},mk(L.tex)),()=>tipL?.());b.setAttribute('aria-label','Zapiši kao logički iskaz');$('tip').replaceChildren(b);$('tip').hidden=false}
 function ubaciV(t,pribl){if(pribl)mf.value=mf.value.trim().replace(/=$/,'\\approx ');mf.position=mf.lastOffset;put(t);tipV=null;$('tip').hidden=true}
 
 /* ---------- Reši ---------- */
@@ -692,12 +704,21 @@ function nadjiJ(){ /* jednačina u kojoj je kursor, u tom redu, ili najbliža iz
 function blok(i){const ok=l=>l&&!l.k&&l.s.filter((v,j)=>j%2&&v.trim()).length>=1&&l.s.every((v,j)=>j%2||v.trim().length<4||j===0&&l===N.lines[i]);let a=i,b=i;while(ok(N.lines[a-1]))a--;while(ok(N.lines[b+1]))b++;return[a,b]}
 /* Matrice zadate iznad („A=…“) važe u redovima ispod: A·B, A⁻¹, |A|, AX=B. */
 const MAT=/(?:^|[,;]|\\(?:quad|[,;: ]))\s*([A-Z])=(\\begin\{[pb]matrix\}(?:(?!\\begin)[\s\S])*?\\end\{[pb]matrix\})\s*(?=$|[,;]|\\(?:quad|[,;: ]))/g,racMat=new Map();
-function matIznad(i){const D={};for(const l of N.lines.slice(0,i))for(let k=1;k<l.s.length;k+=2){const t=l.s[k];if(!/^\s*[A-Z]=|[,;]\s*[A-Z]=/.test(t))continue;let bilo=false;for(const m of t.matchAll(MAT)){D[m[1]]=m[2];bilo=true}
-  if(!bilo&&/^\s*[A-Z]=/.test(t)&&!/=.*=/.test(t.replace(/\\begin[\s\S]*?\\end\{\w+\}/g,''))){const z=umetni(t,D);if(z===t)continue;if(!racMat.has(z)){const q=Racun.vrsta(z).v==='matrica'?Racun.resi(z,'rezultat'):{greska:1};racMat.set(z,q.greska?null:q.rez[0].replace(/^[A-Z]=/,''))}const v=racMat.get(z);if(/^\\begin/.test(v||''))D[t.trim()[0]]=v}}return D}
-function umetni(t,D){const p=/^\s*[A-Z]=/.exec(t)?.[0]||'',ime=p.trim()[0],o=t.slice(p.length);if(!Object.keys(D).length)return t;return p+o.replace(/\\[a-zA-Z]+|_\{[^}]*\}|_\w|[A-Z](?!_)/g,m=>m.length===1&&D[m]&&m!==ime&&!(/[XYZ]/.test(m)&&/=/.test(t.replace(/=\s*$/,'')))?D[m]:m)}
-const saMat=(t,i)=>/[A-Z]/.test(t)?umetni(t,matIznad(i)):t;
+const DEFF=/^\s*([a-zA-Z])(?:\\left)?\(([a-zA-Z])(?:\\right)?\)=(.+)$/s,cist=t=>t.replace(/\\begin[\s\S]*?\\end\{\w+\}/g,'');
+function matIznad(i){const D={};for(const l of N.lines.slice(0,i))for(let k=1;k<l.s.length;k+=2){const t=l.s[k];if(!/=/.test(t))continue;
+  /* f(x)=… i y=… */const f=DEFF.exec(t),y=!f&&/^\s*y=(.*x.*)$/s.exec(t);if(f||y){let e=umetni((f?f[3]:y[1]).split('=')[0].trim(),D);if(e&&!Racun.vrsta(e).greska)D[f?f[1]+'(':'y']={x:f?f[2]:'x',e};continue}
+  if(!/^\s*[A-Z]=|[,;]\s*[A-Z]=/.test(t))continue;let bilo=false;for(const m of t.matchAll(MAT)){D[m[1]]=m[2];bilo=true}
+  if(!bilo&&/^\s*[A-Z]=/.test(t)&&!/=.*=/.test(cist(t))){const z=umetni(t,D);if(z===t)continue;if(!racMat.has(z)){const q=Racun.vrsta(z).v==='matrica'?Racun.resi(z,'rezultat'):{greska:1};racMat.set(z,q.greska?null:q.rez[0].replace(/^[A-Z]=/,''))}const v=racMat.get(z);if(/^\\begin/.test(v||''))D[t.trim()[0]]=v}}return D}
+function umetni(t,D){if(!Object.keys(D).length)return t;const fd=DEFF.exec(t),p=fd?t.slice(0,t.indexOf('=')+1):/^\s*[A-Z]=/.exec(t)?.[0]||'',ime=fd?'':p.trim()[0],zag=e=>'\\left('+e+'\\right)',smena=(e,x,a)=>e.replace(/\\[a-zA-Z]+|[a-zA-Z]/g,m=>m===x?zag(a):m);let o=t.slice(p.length),r='';
+  for(let i=0;i<o.length;){const q=o.slice(i),m=/^(\\[a-zA-Z]+|_\{[^}]*\}|_[^{]|[a-zA-Z]|[\s\S])/.exec(q)[0],F=m.length===1&&(D[m+'(']||m==='y'&&D.y);
+    if(F){const pr=/^(?:'+|\^\{(?:\\prime|\\doubleprime|\\tripleprime|\s)+\}|\^\\prime)/.exec(q.slice(1))?.[0]||'',n=(pr.match(/'|\\prime/g)||[]).length+(pr.match(/\\doubleprime/g)||[]).length*2+(pr.match(/\\tripleprime/g)||[]).length*3,z=q.slice(1+pr.length),ot=/^(?:\\left)?\(/.exec(z)?.[0];let arg=null,d=0,k=0;
+      if(ot&&F!==D.y)for(k=0;k<z.length;k++){if(z[k]==='(')d++;if(z[k]===')'&&!--d){arg=z.slice(ot.length,k).replace(/\\right$/,'').trim();k++;break}}
+      if(arg||F===D.y&&n||n&&!ot){let e=F.e;if(n&&(!arg||arg===F.x))r+=zag(e)+"^{"+'\\prime'.repeat(n)+'}';else{for(let j=0;j<n;j++){const R=Racun.resi(e,'izvod',{x:F.x});if(R.greska)return t;e=R.rez[0].slice(R.rez[0].indexOf('=')+1)}r+=zag(!arg||arg===F.x?e:smena(e,F.x,arg))}i+=1+pr.length+(arg?k:0);continue}}
+    r+=/^[A-Z]$/.test(m)&&typeof D[m]==='string'&&m!==ime&&o[i+1]!=='_'&&!(/[XYZ]/.test(m)&&/=/.test(t.replace(/=\s*$/,'')))?D[m]:m;i+=m.length}
+  return p+r}
+const saMat=(t,i)=>/[A-Z]|[a-zA-Z](?:'|\^\{?\\(?:double|triple)?prime|\\left\(|\()/.test(t)?umetni(t,matIznad(i)):t;
 /* kad je u zapisu samo jedna zadata matrica, i postupak je zove njenim imenom */
-function imenuj(q,t,z){if(q.greska||z===t)return q;const s=[...new Set(t.replace(/^\s*[A-Z]=/,'').replace(/\\[a-zA-Z]+/g,' ').match(/[A-Z]/g)||[])];if(s.length!==1||s[0]==='A')return q;const f=v=>v.replace(/A(?![a-z])/g,s[0]);return{...q,koraci:q.koraci.map(k=>({o:f(k.o),t:f(k.t)})),rez:q.rez.map(f),napomena:q.napomena&&f(q.napomena)}}
+function imenuj(q,t,z){if(q.greska||z===t)return q;if(!/\\begin/.test(z))return q;const s=[...new Set(t.replace(/^\s*[A-Z]=/,'').replace(/\\[a-zA-Z]+/g,' ').match(/[A-Z]/g)||[])];if(s.length!==1||s[0]==='A')return q;const f=v=>v.replace(/A(?![a-z])/g,s[0]);return{...q,koraci:q.koraci.map(k=>({o:f(k.o),t:f(k.t)})),rez:q.rez.map(f),napomena:q.napomena&&f(q.napomena)}}
 function otvoriResi(gde,id,x){
   if(!N)return;const m=gde||nadjiJ();if(!m)return toast('Prvo napiši jednačinu, pa pritisni Reši.');if(innerWidth<=760)document.activeElement?.blur?.();closeVoice();
   const[i,t0]=m,t=saMat(t0,i),V=Racun.vrsta(t);let A=V.greska?[]:V.A.map(a=>({...a,t}));
@@ -720,10 +741,13 @@ function crtajResi(){
   else{
     const m=el('div',{className:'seg'},...[['rezultat','Rezultat'],['postupak','Ceo postupak'],['hint','Samo hint']].map(([k,t])=>{const b=dugme(t,()=>{R0.prikaz=k;R0.korak=0;setConf({prikaz:k});crtajResi()},'');b.setAttribute('aria-pressed',k===R0.prikaz);return b}));out.push(m);const K=q.koraci,rez=()=>el('div',{className:'rez'},...q.rez.map(t=>el('div',{},mk(t))),q.priblizno?el('small',{textContent:'Približna vrednost.'}):'',q.napomena?el('small',{},...mix(q.napomena)):'',q.provereno===false?el('small',{textContent:'Ovaj rezultat nije mogao da se proveri brojčano.'}):'');
     if(R0.prikaz==='rezultat')out.push(rez());
-    else if(R0.prikaz==='postupak')out.push(el('ol',{className:'kor'},...K.map(redK)),rez());
+    else if(R0.prikaz==='postupak'){
+      const jedan=conf().koraci==='jedan',n=jedan?Math.min(K.length,R0.korak+1):K.length,kraj=!jedan||R0.korak>=K.length;
+      out.push(el('div',{className:'nacin'},...[['sve','Odjednom'],['jedan','Korak po korak']].map(([k,t])=>{const b=dugme(t,()=>{setConf({koraci:k});R0.korak=0;crtajResi()},'');b.setAttribute('aria-pressed',(k==='jedan')===jedan);return b})),el('ol',{className:'kor'},...K.slice(0,n).map(k=>redK(k))));
+      if(kraj)out.push(rez());else out.push(el('div',{className:'row'},dugme(n<K.length?'Sledeći korak':'Pokaži rezultat',()=>{R0.korak++;crtajResi();const q=B.querySelector('.kor li:last-child');q?.scrollIntoView({block:'nearest'});B.querySelector('.kor + .row .pri')?.focus({preventScroll:true})},'pri')),el('small',{textContent:'Korak '+n+' od '+K.length}))}
     else{const p=R0.korak,ceo=Math.floor(p/2),pola=p%2===1;out.push(el('ol',{className:'kor'},...K.slice(0,Math.min(K.length,ceo+1)).map((k,n)=>redK(k,n,n<ceo||pola))));
       if(ceo>=K.length)out.push(rez());else out.push(el('div',{className:'row'},pola?dugme(ceo+1<K.length?'Sledeći hint':'Pokaži rezultat',()=>{R0.korak++;crtajResi()},'pri'):dugme('Pokaži ovaj korak',()=>{R0.korak++;crtajResi()},'pri')),el('small',{textContent:'Hint '+Math.min(ceo+1,K.length)+' od '+K.length+'. Probaj sam pre nego što otvoriš sledeći.'}))}
-    out.push(el('div',{className:'row dno'},...(R0.prikaz!=='hint'?[dugme('Ubaci rezultat',()=>ubaciRez(false),'pri'),dugme('Ubaci postupak',()=>ubaciRez(true))]:[]),dugme('Sličan zadatak',slicanZ)))}
+    out.push(el('div',{className:'row dno'},...(R0.A[R0.ak]?.id==='provera'?[]:R0.prikaz==='rezultat'||R0.prikaz==='postupak'&&(conf().koraci!=='jedan'||R0.korak>=K.length)?[dugme('Ubaci rezultat',()=>ubaciRez(false),'pri'),dugme('Ubaci postupak',()=>ubaciRez(true))]:[]),dugme('Sličan zadatak',slicanZ)))}
   const g=Racun.funkcija(R0.puno);out.push(el('div',{className:'row'},...(g.greska?[]:[dugme('Nacrtaj grafik',()=>{R0.vid='grafik';crtajResi()})]),dugme('Proveri moj postupak',()=>{R0.vid='provera';R0.P=proveriBlok(R0.i);crtajResi()})));
   B.replaceChildren(...out);B.scrollTop=0}
 function ubaciRez(ceo){
@@ -742,7 +766,7 @@ const OCENE=new WeakMap();
 const ZNAK={ok:['M3 11l5 6L19 3','Tačno'],greska:['M4 4l13 13M17 4L4 17','Greška'],pazi:['M10 3v10M10 17.5v.6','Pazi'],ne:['M4 11h12','Nije provereno']};
 const znakSvg=s=>`<svg viewBox="0 0 21 21" aria-hidden="true"><path d="${ZNAK[s][0]}"/></svg>`;
 function proveriBlok(i){
-  const[a,b]=blok(i),r=[];for(let k=a;k<=b;k++)r.push([k,saMat(redTex(N.lines[k]),k)]);const o=Racun.proveri(r.map(q=>q[1]));r.forEach(([k],n)=>{const L=N.lines[k];OCENE.set(L,o[n]);redraw(k)});return r.map(([k],n)=>({k,t:redTex(N.lines[k]),...o[n]}))}
+  const[a,b]=blok(i),r=[];for(let k=a;k<=b;k++)r.push([k,saMat(redTex(N.lines[k]),k)]);const o=Racun.proveri(r.map(q=>q[1]));r.forEach(([k],n)=>{const L=N.lines[k];OCENE.set(L,o[n]);redraw(k)});if(document.activeElement===document.body&&last&&N.lines[last[0]]?.s.length>last[1])naKraj(...last);return r.map(([k],n)=>({k,t:redTex(N.lines[k]),...o[n]}))}
 function brisiOcene(){let bilo=false;N.lines.forEach((l,k)=>{if(OCENE.has(l)){OCENE.delete(l);const m=$('lines').children[k]?.querySelector('.oz');if(m){m.className='oz';m.innerHTML='=';m.setAttribute('aria-label','Reši ovaj red')}bilo=true}});return bilo}
 function proveraKids(){
   const P=R0.P,gr=P.filter(p=>p.s==='greska').length,pz=P.filter(p=>p.s==='pazi').length,ok=P.filter(p=>p.s==='ok').length;const S_=ok||gr||pz?gr?'Greška je u '+(P.findIndex(p=>p.s==='greska')+1)+'. redu.':pz?'Nema greške, ali pogledaj upozorenje.':'Sve što umem da proverim je tačno.':'Napiši postupak u redovima jedan ispod drugog, pa ponovo pritisni proveru.';
@@ -774,7 +798,7 @@ function matrica(){
 function prepisi(){const[i,j]=mf?.isConnected&&document.activeElement===mf?idx(mf):target(),v=j%2?N.lines[i].s[j]:nadjiJ()?.[1];if(!v)return toast('Iznad nema jednačine za prepisivanje.');commit();N.lines.splice(i+1,0,{s:['',v,'']});$('lines').children[i].after(drawLine(N.lines[i+1]));marks();place(i+1,1);changed(true)}
 
 /* ---------- Podešavanja i meni ---------- */
-function setConf(ch){touchDoc({...JSON.parse(JSON.stringify(conf())),id:'settings',kind:'settings',...ch})}
+function setConf(ch){touchDoc({...JSON.parse(JSON.stringify(conf())),id:'settings',kind:'settings',...ch});primeniTemu()}
 function modal(t,...kids){$('dt').textContent=t;$('body').replaceChildren(...kids);if(!$('dlg').open)$('dlg').showModal();$('body').scrollTop=0}
 function settings(){
   const radio=(v,t)=>{const r=el('input',{type:'radio',name:'slash',id:'sl-'+v,checked:conf().slash===v,onchange:()=>setConf({slash:v})});return el('label',{className:'opt'},r,t)};
@@ -787,7 +811,7 @@ function settings(){
       err.textContent='';i.value=v;setConf({keys:{...conf().keys,[s.id]:v}})};
     return el('div',{className:'sy'},el('b',{textContent:s.face}),el('span',{textContent:s.name}),i,err)}));
   q.oninput=draw;draw();
-  modal('Podešavanja',el('h3',{textContent:'Beleške'}),dataRow(),el('h3',{textContent:'Kada ukucam 1/2'}),radio('frac','Napravi složen razlomak'),radio('slash','Ostavi 1/2 u redu'),el('h3',{textContent:'Pisanje'}),(()=>{const c=el('input',{type:'checkbox',id:'auto',checked:conf().auto!==false,onchange:()=>setConf({auto:c.checked})});return el('label',{className:'opt'},c,'Prepoznaj jednačinu dok kucam tekst')})(),el('p',{textContent:'Primer: x= ili 5/9. Backspace odmah posle vraća običan tekst. U predmetima Programiranje i Algoritmi je isključeno, tamo koristi $.'}),
+  modal('Podešavanja',el('h3',{textContent:'Beleške'}),dataRow(),el('h3',{textContent:'Tema'}),...[['tamna','Tamna'],['svetla','Svetla'],['uredjaj','Kao na uređaju']].map(([v,t])=>{const i=el('input',{type:'radio',name:'tema',id:'te-'+v,checked:(conf().tema||'tamna')===v,onchange:()=>setConf({tema:v})});return el('label',{className:'opt'},i,t)}),el('h3',{textContent:'Kada ukucam 1/2'}),radio('frac','Napravi složen razlomak'),radio('slash','Ostavi 1/2 u redu'),el('h3',{textContent:'Pisanje'}),(()=>{const c=el('input',{type:'checkbox',id:'auto',checked:conf().auto!==false,onchange:()=>setConf({auto:c.checked})});return el('label',{className:'opt'},c,'Prepoznaj jednačinu dok kucam tekst')})(),el('p',{textContent:'Primer: x= ili 5/9. Backspace odmah posle vraća običan tekst. U predmetima Programiranje i Algoritmi je isključeno, tamo koristi $. I logički iskaz možeš da napišeš ili izgovoriš rečima: „za svako x iz A postoji y iz B tako da se x slika u y“, pa Tab.'}),
     el('h3',{textContent:'Prečice za simbole'}),el('p',{textContent:'Rade samo u jednačini i razlikuju mala i velika slova. Backspace odmah posle vraća slova koja si ukucao. Obriši prečicu ako ti ne treba.'}),q,list,
     el('p',{style:'padding-top:12px'},el('button',{className:'sec',textContent:'Vrati početne prečice',onclick:()=>{setConf({keys:{}});draw()}})));
 }
@@ -1041,7 +1065,8 @@ $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('new0').onclick=()=>create(conf().subjects[0]);$('demo').onclick=demo;$('back').onclick=()=>{$('app').dataset.view='list';drawList()};
 $('undo').onclick=()=>travel(-1);$('redo').onclick=()=>travel(1);
 $('fx').onclick=formulaBox;
-$('solve').onclick=()=>$('res').hidden?otvoriResi():zatvoriResi();$('resx').onclick=zatvoriResi;
+const vratiSe=()=>{const p=last,i=R0?.i;zatvoriResi();if(!$('sheet').contains(document.activeElement)){if(p&&N.lines[p[0]]&&p[1]<N.lines[p[0]].s.length)naKraj(...p);else if(i>=0)naKraj(i,N.lines[i].s.length-1)}};
+$('solve').onclick=()=>$('res').hidden?otvoriResi():vratiSe();$('resx').onclick=vratiSe;
 for(const i of['undo','redo','delline','eq','fx','mic','solve'])$(i).addEventListener('mousedown',e=>e.preventDefault());
 $('title').oninput=()=>{N.title=$('title').value;changed();drawList()};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();place(0,0,'end')}};
@@ -1054,7 +1079,7 @@ $('delline').onclick=()=>{const i=last?last[0]:N.lines.length-1;N.lines.splice(i
 $('sheet').addEventListener('click',e=>{if(e.target.classList.contains('line')){const i=[...$('lines').children].indexOf(e.target);place(i,N.lines[i].s.length-1)}
   else if(e.target===$('sheet')||e.target===$('lines')){if(N.lines.at(-1).s.join('')){N.lines.push({s:['']});$('lines').append(drawLine(N.lines.at(-1)));marks()}place(N.lines.length-1,N.lines.at(-1).s.length-1)}});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||$('dlg').open||!N||$('app').dataset.view==='list'&&innerWidth<=760||!($('sheet').contains(document.activeElement)||$('res').contains(document.activeElement)||document.activeElement===document.body)||document.activeElement===$('title'))return;
-  const k=e.key.toLowerCase();if(k==='enter'){e.preventDefault();e.stopPropagation();otvoriResi()}if(k==='k'){e.preventDefault();e.stopPropagation();formulaBox()}if(k==='z'){e.preventDefault();e.stopPropagation();travel(e.shiftKey?1:-1)}if(k==='y'){e.preventDefault();e.stopPropagation();travel(1)}},true);
+  const k=e.key.toLowerCase();if(k==='enter'){e.preventDefault();e.stopPropagation();$('res').hidden||R0?.vid!=='resi'||nadjiJ()?.[1]!==R0.tex?otvoriResi():vratiSe()}if(k==='k'){e.preventDefault();e.stopPropagation();formulaBox()}if(k==='z'){e.preventDefault();e.stopPropagation();travel(e.shiftKey?1:-1)}if(k==='y'){e.preventDefault();e.stopPropagation();travel(1)}},true);
 addEventListener('pagehide',persist);if(GH)document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const d of Object.values(S.docs))if(d.dirty&&!d.dead)push(d.id)});addEventListener('online',()=>{for(const d of Object.values(S.docs))if(d.dirty){delete tries[d.id];plan(d.id,200)}});
 if(!window.claude?.use&&'serviceWorker'in navigator&&location.protocol!=='file:'){
   let had=!!navigator.serviceWorker.controller;

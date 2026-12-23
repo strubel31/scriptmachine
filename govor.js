@@ -110,6 +110,7 @@ const Govor = (() => {
       while (pk() && !je('KRAJ', '=')) { if (uzmi(',')) flush(); else if (uzmi('NOVIRED')) { flush(); rows.push([]) } else { const p = i, x = zbir(); if (i === p) { i++; continue } if (cur) flush(); cur = x } }
       flush(); uzmi('KRAJ'); const n = Math.max(...rows.map(r => r.length)); return `\\begin{${env}}` + rows.filter(r => r.length).map(r => [...r, ...Array(n - r.length).fill('\\placeholder{}')].join(' & ')).join('\\\\ ') + `\\end{${env}}` }
     function stepen() { // posle „na“
+      if (T[i - 1]?.w === '^' && pk()?.t === 'num') return T[i++].v; /* ukucano x^2 y: stepen je samo 2 */
       const o = pk(); if (o?.t === 'red') { i++; if (pk()?.v === 'NA' && pk().w === 'stepen') i++; return o.v }
       if (uzmi('-')) { const r = pk(); if (r?.t === 'red') { i++; return '-' + r.v } return '-' + atom() }
       return je('(') ? gr(clan()) : pocetak(o) ? osnova() + (pk()?.t === 'var' && T[i - 1].t === 'num' && T[i - 1].w ? atom() : '') : '\\placeholder{}' }
@@ -261,7 +262,7 @@ const Govor = (() => {
   const PARDON = /(?:^| )(?:, )?(?:pardon|ispravka|greska|izvini\w*|izvinjavam se|hocu reci|hteo sam reci|htela sam reci|mislim|odnosno|to jest|tj|ne(?: , ne| ne)*(?: , nego| nego)?)(?: ,)? (?!pripada|postoji|jednako)(.+)$/;
   const SVE = /(?:^| )(?:, )?(?:(?:pa|i|onda|a) )*(?:stavi\w* )?(?:(?:sve|celo|cijelo|citavo|ceo izraz|cijeli izraz)(?: (?:ovo|to|zajedno|skupa|izraz))?|(?:to|ovo)(?: sve| zajedno)?) (?:(?:stavi\w*|ide|je) )?(pod (?:(\w+) )?(?:kvadratn\w+ )?kor(?:i?j)?en\w*|u zagrad\w*|na(?= )|kvadrat|kub|puta|krat|pomnozeno(?: sa| s)?)(?= |$)/;
   const isto = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-  function razumi(t) {
+  function razumi(t) { const lo = logika(t, true); if (lo && !t.slice(0, lo.od).trim() && !/[\p{L}\d]/u.test(t.slice(lo.do))) return { tex: lo.tex, nepoznato: [] };
     let n = norm(t), m, spor = []; const zatvori = x => { const d = (x.match(/\(/g) || []).length - (x.match(/\)/g) || []).length; return x + ' )'.repeat(Math.max(0, d)) }, cist = x => x.replace(/[ ,]+$/, '').trim();
     if ((m = GLAGOL.exec(n)) && m.index > 0) { const l = razumi(n.slice(0, m.index)), e = l.tex && izmena(l.tex, n.slice(m.index).trim()); return !e || e.greska ? { tex: l.tex, nepoznato: [...l.nepoznato, n.slice(m.index).trim()] } : { tex: e.tex, nepoznato: l.nepoznato } }
     for (let k = 0; k < 20; k++) {
@@ -319,10 +320,44 @@ const Govor = (() => {
     s[s.length - 1] += t.slice(at); return { s, nepoznato: nep } }
 
   /* Diktirani tekst: „jednačina … kraj jednačine“ postaje jednačina u redu. Vraća redove [tekst, tex, tekst…]. */
+  /* ---- logički iskazi: „za svako x1, x2 iz veliko X postoji y iz veliko Y tako da se x1 slika u y“ → (∀x₁,x₂∈X)(∃y∈Y) x₁↦y ----
+     Vraća {od, do, tex} za prvi iskaz u tekstu, ili null. Ono što ne razume ostaje tekst. */
+  const SKUP = { realn: 'R', realan: 'R', prirodn: 'N', prirodan: 'N', celi: 'Z', ceo: 'Z', cijeli: 'Z', racional: 'Q', kompleks: 'C' }, BR_ = { nula: 0, jedan: 1, dva: 2, tri: 3, cetiri: 4, pet: 5, nule: 0 };
+  function logika(t, mala) {
+    const T = [...t.matchAll(/[\p{L}]+\d*|\d+(?:[.,]\d+)?|[₀-₉]+|[^\s]/gu)].map(m => ({ n: ogoli(m[0]).replace(/^([a-z]+)[₀-₉]+$/, '$1'), r: m[0], a: m.index, b: m.index + m[0].length })), N_ = T.length;
+    let i = 0; const w = (k = 0) => T[i + k]?.n || '', je = (re, k = 0) => re.test(w(k)), uz = re => je(re) && !!++i;
+    const slovo = (k, sk) => { const x = T[k]; if (!x) return null; let m = /^([a-z])(\d*)$/.exec(x.n); if (m) return { s: m[1], d: m[2], g: x.r[0] !== x.r[0].toLowerCase() }; const v = SLOVA[x.n] || GRCKA[x.n]; return v && (x.n.length > 2 || sk && !/^(se|te|je)$/.test(x.n) || /^(en|em|ef|ge|ka|ha)$/.test(x.n)) ? { s: v, d: '', g: false } : null };
+    const indeks = d => { if (d) return '_{' + d + '}'; if (T[i]?.a === T[i - 1]?.b && /^[₀-₉]+$/.test(T[i].r)) return '_{' + [...T[i++].r].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '}'; if (w() === '_' && /^\d+$/.test(w(1))) { i += 2; return '_{' + T[i - 1].n + '}' } if (w() in BR_ || /^\d$/.test(w()) && !/^[-+*/^=<>]/.test(w(1))) return '_{' + (BR_[w()] ?? w()) + '}' + (i++, ''); return '' };
+    const prom = () => { const p = i, V = uz(/^velik\w*$/) || (uz(/^malo$/), false), q = slovo(i); if (!q) { i = p; return null } i++; const d = indeks(q.d); return (V || q.g && !mala && !d ? q.s.length === 1 ? q.s.toUpperCase() : q.s : q.s) + d };
+    const skup = () => { const p = i; uz(/^skup\w*$/); uz(/^svih$/); const k = Object.keys(SKUP).find(k => w().startsWith(k)); if (k) { i++; uz(/^broj\w*$/); return '\\mathbb{' + SKUP[k] + '}' } uz(/^velik\w*$/); const q = slovo(i, true); if (!q || q.s.length > 1) { i = p; return null } i++; const S = q.s.toUpperCase(), d = indeks(q.d); return (/^[RNZQ]$/.test(S) && !d ? '\\mathbb{' + S + '}' : S) + d };
+    const PRIP = /^(iz|∈|pripada|pripadaju|od)$/;
+    const uSkup = () => { const p = i; uz(/^koj\w$/); const ne = uz(/^ne$/) || w() === '∉'; if (w() === '∉') i++; else if (je(/^je$/) && je(/^(iz|element)/, 1)) { i += 2 } else if (!uz(PRIP) && !(je(/^element\w*$/) && ++i) && !(je(/^u$/) && je(/^(skup|velik)/, 1) && ++i)) { i = p; return null } uz(/^skup\w*$/); const s = skup(); if (!s) { i = p; return null } return (ne ? '\\notin ' : '\\in ') + s };
+    const poredi = () => { const p = i; uz(/^je$/); let o = null; const m = { '>': '>', '<': '<', '≥': '\\ge ', '≤': '\\le ', '≠': '\\ne ' }; if (m[w()]) { o = m[w()]; i++; if (/[<>]/.test(o) && uz(/^=$/)) o = o === '<' ? '\\le ' : '\\ge ' } else if (je(/^vec[ei]$|^veci?$/) || je(/^manj[ei]$/) || je(/^razlicit\w*$/)) { o = je(/^v/) ? '>' : je(/^m/) ? '<' : '\\ne '; i++; if (uz(/^ili$/)) { uz(/^jednak\w*$/); o = o === '>' ? '\\ge ' : '\\le ' } uz(/^od$/) } if (!o) { i = p; return null } let v = null; if (/^\d/.test(w())) v = T[i++].r.replace(/[.,]/, '{,}'); else if (w() in BR_) v = String(BR_[T[i++].n]); else v = prom(); if (v === null) { i = p; return null } return o + v };
+    const jeKv = () => je(/^(∀|∃|postoj[ie]|svak\w*)$/) || je(/^za$/) && je(/^svak/, 1) || je(/^ne$/) && je(/^postoj/, 1);
+    function kvant() { const p = i; let q; if (uz(/^∀$/) || je(/^za$/) && je(/^svak/, 1) && (i += 2) || uz(/^svak\w*$/)) q = '\\forall '; else { const ne = uz(/^ne$/); if (!uz(/^(∃|postoj[ie])$/)) { i = p; return null } q = ne ? '\\nexists ' : '\\exists '; if (!ne && (uz(/^!$/) || uz(/^jedinstven\w*$/) || je(/^(tacno|samo)$/) && je(/^jed/, 1) && (i += 2))) q = '\\exists!\\,'; else if (je(/^bar/) && je(/^jed/, 1)) i += 2; else if (je(/^jed\w+$|^nek\w+$/) && slovo(i + 1)) i++ }
+      let S = null; const k = Object.keys(SKUP).find(k => w().startsWith(k)); if (k && je(/^broj/, 1)) { S = '\\in \\mathbb{' + SKUP[k] + '}'; i += 2 } else uz(/^(broj\w*|element\w*|par\w*)$/); const V = []; for (;;) { const z = i; if (V.length) { const zar = uz(/^,$/); uz(/^i$/); if (/^(i|u|a|o|s|k)$/.test(w()) && !zar) { i = z; break } } const v = prom(); if (!v || V.length && je(/^(se|je|=|<|>|slika|\+|-|\^|od)$/)) { i = z; break } V.push(v) } if (!V.length) { i = p; return null }
+      const jak = i, c = S || uSkup() || poredi() || ''; return { x: '\\left(' + q + V.join(',') + c + '\\right)', c: !!c, sve: q[1] === 'f', jak } }
+    const VEZA = /^(,|:|tako|takv\w*|takav|da|vaz[ie]|za|koj\w*|je|tad[a]?)$/;
+    const kraj_ = () => i >= N_ || je(/^[.;]$/), GR = /^(i|ili|onda|tada|sledi|implicira|povlaci|akko|ako|∧|∨|⇒|⇔|,|\.|;|tako|takv\w*|postoji)$/;
+    function atom() { const p = i, ne = je(/^(nije|ne)$/) && (je(/^(tacno|vazi)$/, 1) && (i += 2) && (uz(/^da$/), true) || je(/^ne$/) && !je(/^(postoji|pripada)/, 1) && !!++i) || uz(/^[¬]$/); if (ne) { const a = atom(); if (!a) { i = p; return null } return { x: '\\neg\\left(' + a.x + '\\right)', j: 3 } }
+      if (jeKv()) { const a = lanac(); if (a) return { x: a, j: 1 }; i = p; return null } uz(/^je$/);
+      const f = uz(/^funkcija$/), z = i; { const se = uz(/^se$/), a = prom(); if (a) { if (se || je(/^se$/) && ++i) { if (uz(/^(pre)?slik\w*$/) && uz(/^(u|na)$/)) { const b = prom(); if (b) return { x: a + '\\mapsto ' + b, j: 3, m: 1 } } } else if (uz(/^(pre)?slika\w*$/) || f && je(/^(iz|:)$/) && ++i) { const A = skup(); if (A && uz(/^(u|na)$/)) { const B = skup(); if (B) return { x: a + '\\colon ' + A + '\\to ' + B, j: 3, m: 1 } } } } i = z }
+      { const a = prom(); if (a) { const V = [a]; while (je(/^,$/) || je(/^i$/)) { const s = i; i++; const b = prom(); if (!b || !je(/^(,|i|iz|pripad\w*|∈|su)$/)) { i = s; break } V.push(b) } uz(/^su$/); const c = uSkup(); if (c) return { x: V.join(',') + c, j: 3 } } i = z }
+      { const A = skup(); if (A && uz(/^je$/) && uz(/^podskup\w*$/)) { uz(/^od$/); const B = skup(); if (B) return { x: A + '\\subseteq ' + B, j: 3 } } i = z }
+      let k = i, d = 0; while (k < N_ && !(GR.test(T[k].n) && !(T[k].n === ',' && d)) && !(T[k].n === 'za' && /^svak/.test(T[k + 1]?.n))) { if (T[k].r === '(') d++; if (T[k].r === ')') d--; k++ } if (k === i) { i = p; return null } const q = jednacina(t.slice(T[i].a, T[k - 1].b).replace(/(?<!\p{L})\p{Lu}(?=\d)/gu, c => c.toLowerCase())); if (q.nepoznato.length || !/[=<>]|\\(le|ge|ne|in|notin|approx|subset|subseteq|to)(?![a-z])/.test(q.tex) || /placeholder/.test(q.tex)) { i = p; return null } i = k; return { x: q.tex, j: 2 } }
+    const zg = (a, j) => a.j < j ? '\\left(' + a.x + '\\right)' : a.x;
+    const niz = (pod, re, op, j) => { let a = pod(); if (!a) return null; const L = [a]; for (;;) { const p = i; if (uz(/^,$/) && !je(re)) { i = p; break } if (!uz(re)) { i = p; break } uz(/^da$/); const b = pod(); if (!b) { i = p; break } L.push(b) } return L.length === 1 ? a : { x: L.map(q => zg(q, j + .5)).join(op), j, m: L.some(q => q.m) } };
+    const kon = () => niz(atom, /^(i|∧)$/, '\\land ', 1.5), dis = () => niz(kon, /^(ili|∨)$/, '\\lor ', 1.2);
+    function impl() { const p = i; if (uz(/^ako$/)) { const a = dis(); if (a) { uz(/^,$/); if (uz(/^(onda|tada|sledi|⇒)$/)) { uz(/^je$/); const b = dis(); if (b) return { x: zg(a, 1.6) + '\\Rightarrow ' + zg(b, 1.6), j: 1 } } } i = p; return null } const a = dis(); if (!a) return null; const q = i; uz(/^,$/); uz(/^(iz|tada)$/); if (uz(/^(sledi|implicira|povlaci|⇒)$/)) { uz(/^da$/); const b = dis(); if (b) return { x: zg(a, 1.6) + '\\Rightarrow ' + zg(b, 1.6), j: 1 } } i = q; return a }
+    function izraz() { const a = impl(); if (!a) return null; const p = i; uz(/^,$/); if (je(/^ako$/) && je(/^i$/, 1) && je(/^samo$/, 2) && je(/^ako$/, 3) && (i += 4) || uz(/^(akko|⇔|ekvivalentno)$/)) { const b = impl(); if (b) return { x: zg(a, 1.1) + '\\Leftrightarrow ' + zg(b, 1.1), j: .5 } } i = p; return a }
+    function lanac() { /* kvantori, pa telo iskaza */ const Q = []; let c = false, sve = false, k = i; for (;;) { const p = i; if (Q.length) { while (uz(VEZA) && !jeKv()); uz(/^i$/); if (!jeKv()) { i = k; break } } const q = kvant(); if (!q) { i = Q.length ? k : p; break } Q.push(q.x); c ||= q.c; sve ||= q.sve; k = i } if (!Q.length) return null;
+      let veza = false; while (!kraj_() && !(je(/^za$/) && je(/^svak/, 1)) && uz(VEZA)) veza = true; const a = izraz(); if (a) return Q.join('') + '\\;' + (a.j < 1 && Q.length ? zg(a, 1) : a.x); i = k; return c ? Q.join('') : null }
+    for (let s = 0; s < N_; s++) { i = s; if (jeKv()) { const x = lanac(); if (x) return { od: T[s].a, do: T[i - 1].b, tex: x }; continue } i = s; if (slovo(s) || /^(funkcija|velik\w*|se)$/.test(w())) { const a = izraz(); if (a && a.m) return { od: T[s].a, do: T[i - 1].b, tex: a.x } } }
+    return null }
   function tekst(t, pismo, sam, mala) {
     const lat = latinica(t), uredi = x => { x = x.replace(/\s*\b(zarez)\b/gi, ',').replace(/\s*\bupitnik\b/gi, '?').replace(/\s*\buzvičnik\b/gi, '!').replace(/\s*\bdvotačka\b/gi, ':').replace(/\s+tačka(?=\s*$)/i, '.').replace(/ {2,}/g, ' '); return pismo === 'cir' ? cirilica(x) : x };
     const redovi = [], nepoznato = [];
-    for (const r of lat.replace(/(matric\w*\s(?:(?!\bkraj\b).)*\bkraj)/gi, m => m.replace(/novi red/gi, 'novi\u0001red')).split(/\s*\bnovi red\b\s*|\n/i).map(x => x.replace(/\u0001/g, ' '))) { const s = ['']; let k = r; const jos = x => { if (!sam) { s[s.length - 1] += uredi(x); return } const q = razdvoji(x, mala); nepoznato.push(...q.nepoznato); q.s.forEach((v, i) => i % 2 ? s.push(v, '') : s[s.length - 1] += uredi(v)) };
+    for (const r of lat.replace(/(matric\w*\s(?:(?!\bkraj\b).)*\bkraj)/gi, m => m.replace(/novi red/gi, 'novi\u0001red')).split(/\s*\bnovi red\b\s*|\n/i).map(x => x.replace(/\u0001/g, ' '))) { const s = ['']; let k = r; const jos = x => { if (!sam) { s[s.length - 1] += uredi(x); return } const lo = logika(x, mala); if (lo) { jos(x.slice(0, lo.od)); s.push(lo.tex, ''); jos(x.slice(lo.do)); return } const q = razdvoji(x, mala); nepoznato.push(...q.nepoznato); q.s.forEach((v, i) => i % 2 ? s.push(v, '') : s[s.length - 1] += uredi(v)) };
       for (;;) { const m = /(^|\s)(jednačina|jednačinu|formula)\s+(?=\S)/i.exec(k); if (!m) { jos(k); break }
         jos(k.slice(0, m.index)); if (k.slice(0, m.index)) s[s.length - 1] += ' '; k = k.slice(m.index + m[0].length); const e = /\s*\b(kraj (jednačine|formule)|nastavi tekst)\b/i.exec(k), j = razumi(e ? k.slice(0, e.index) : k); nepoznato.push(...j.nepoznato); s.push(j.tex, ''); if (!e) break; k = k.slice(e.index + e[0].length) }
       redovi.push({ s }) }
@@ -402,6 +437,6 @@ const Govor = (() => {
   /* „kosinus x izbriši sve“: briše se ono što još nije ubačeno. */
   const odustao = t => { const f = prosto(latinica(t)).replace(/[.,!? ]+$/, ''); return !POC.test(f) && new RegExp('\\S[ ,]+(?:(?:ne|ma|ovaj|sad)[ ,]+)*' + BRISI + '(?: (?:sve|to|ovo)(?: (?:sve|to|ovo))?)?(?:[ ,]+' + BRISI + '(?: (?:sve|to|ovo))?)*$').test(f) };
 
-  return { komande, izvrsi, nadjiIzmenu, umetniRedove, odustao, jednacina, razumi, razdvoji, izmena, izmenaTeksta, radnja, naredba, tekst, latinica, cirilica, kanon };
+  return { komande, izvrsi, nadjiIzmenu, umetniRedove, odustao, jednacina, razumi, razdvoji, izmena, izmenaTeksta, radnja, naredba, tekst, logika, latinica, cirilica, kanon };
 })();
 if (typeof module !== 'undefined') module.exports = Govor;
