@@ -155,14 +155,19 @@ svg.kolo{display:block;color:var(--ink);font:13px Onest,system-ui,sans-serif}.ko
 
 #tip{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:var(--pad);border-top:1px solid var(--rule)}
 #tip button{flex:none;background:var(--key)}#tip .prvi{background:var(--btn);color:var(--onbtn)}
-#voice{background:var(--pad);border-top:1px solid var(--rule);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto}
+#voice{background:var(--pad);border-top:1px solid var(--rule);padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow-y:auto}
 #voice>*{flex:none}#voice[hidden]{display:none}#voice:not([hidden])+#pad{display:none}
 #voice .vr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#voice .vr .sp{flex:1}
 #vm{display:flex;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}#vm button{padding:0 10px}#vm button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:500}
-#vt{width:100%;font:17px/1.4 Onest,system-ui,sans-serif;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;resize:vertical;min-height:58px}
-#vp{min-height:34px;font-size:18px;overflow-x:auto}#vp:empty{display:none}#vp .old{color:var(--soft)}#vp p{margin:0 0 4px}#vp .w{font-size:15px}
+#vt{width:100%;font:17px/1.4 Onest,system-ui,sans-serif;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;resize:none;min-height:44px;max-height:148px;overflow-y:auto}
+#vp{min-height:30px;max-height:24vh;font-size:18px;overflow:auto}#vp:empty{display:none}#vp .old{color:var(--soft)}#vp p{margin:0 0 4px}#vp .w{font-size:15px}
 #vs{font-size:14px;color:var(--soft)}#vs:empty{display:none}
-#vg svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#vf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}#vf[hidden]{display:none}#vf>span{flex:0 1 auto;margin-right:4px}#vf button{min-width:44px;background:var(--key)}#vf button[aria-pressed=true]{background:none;border:2px dashed var(--act)}
+.pretp{border-bottom:2px dashed var(--act)}
+/* dok se diktira, red Jednačina, Reši, Formule nestaje: na telefonu ceo, na računaru ostaje samo spisak beležaka */
+main:has(#voice:not([hidden])) #dock>:not(#spis){display:none}
+#vm button{padding:0 9px}#vl,#vx{min-width:44px;padding:0 6px}@media(max-width:480px){#voice .vr:first-child{flex-wrap:nowrap;gap:0}#vm button{padding:0 7px;font-size:15px}#vf{flex-wrap:nowrap}#vf>span{flex:1}}
+#vx svg,#vg svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 #vg{background:var(--btn);color:var(--onbtn);font-weight:500}#vg[aria-pressed=true]{background:#b3261e;color:#fff}
 #voice button:disabled{opacity:.45;cursor:default}
 .voiced{outline:2px solid var(--focus);outline-offset:2px;border-radius:10px}
@@ -242,7 +247,7 @@ input[type=color]{appearance:none;width:44px;height:44px;padding:9px;border:0;ba
 #app.sa-res[data-view=note] #lines{padding-bottom:70vh}
 main{grid-template:auto minmax(0,1fr) auto auto auto auto/minmax(0,1fr);--rub:0px}aside header{padding:16px 14px 10px}#list{padding:0 10px 12px}.papir{padding:16px 10px 0 0}
 #bar{grid-area:1/1;padding:4px 6px}#sheet,#empty{grid-area:2/1}#tip{grid-area:3/1}#dock{grid-area:4/1;padding:5px 6px;gap:5px;border:0;background:var(--pad);color:var(--ink)}#voice{grid-area:5/1}#pad{grid-area:6/1}
-#dock button{flex:1 1 auto;padding:0 4px;font-size:15px;min-width:44px}#dock button{background:var(--key)}:root #dock #eq{background:var(--btn);color:#fff}#dock button:hover{background:var(--key)}#dock :focus-visible{outline-color:var(--focus)}#dock{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}main:has(#voice:not([hidden])) #dock{padding-bottom:5px}main:has(#pad:not([hidden])):has(#voice[hidden]) #dock{display:none}
+#dock button{flex:1 1 auto;padding:0 4px;font-size:15px;min-width:44px}#dock button{background:var(--key)}:root #dock #eq{background:var(--btn);color:#fff}#dock button:hover{background:var(--key)}#dock :focus-visible{outline-color:var(--focus)}#dock{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}main:has(#voice:not([hidden])) #dock{display:none}main:has(#pad:not([hidden])):has(#voice[hidden]) #dock{display:none}
 #back{display:block}#title{font-size:27px;height:44px}#head{margin-bottom:8px}
 #delline{display:none}#toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}body:has(#pad:not([hidden])) #toast,body:has(#res:not([hidden])) #toast{bottom:auto;top:62px}
 #res{position:absolute;inset:auto 0 0;height:min(68%,640px);margin:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0009;z-index:3}#app[data-view=list] #res{display:none}
@@ -290,11 +295,10 @@ html,body{height:auto;overflow:visible;background:#fff;color:#000}
   </div></div>
   <div id="tip" role="toolbar" aria-label="Ponuđen rezultat" hidden></div>
   <div id="voice" role="region" aria-label="Diktiranje" hidden>
-    <div class="vr"><button id="vg" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> <span>Govori</span></button><span class="sp"></span><button id="vh">Primeri</button><button id="vx" aria-label="Zatvori diktiranje">Zatvori</button></div>
-    <div class="vr"><div id="vm" role="group" aria-label="Šta diktiraš"></div><button id="vl" title="Pismo za diktirani tekst"></button></div>
-    <textarea id="vt" rows="2" aria-label="Izgovorene reči" autocomplete="off" spellcheck="false"></textarea>
-    <div id="vs" role="status"></div><div id="vp" aria-live="polite"></div>
-    <div class="vr"><button class="pri" id="vo">Ubaci</button><button class="sec" id="vc">Obriši reči</button></div>
+    <div class="vr"><div id="vm" role="group" aria-label="Šta diktiraš"></div><button id="vl"></button><span class="sp"></span><button id="vx" aria-label="Zatvori diktiranje" title="Zatvori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <textarea id="vt" rows="1" aria-label="Izgovorene reči" autocomplete="off" spellcheck="false"></textarea>
+    <div id="vs" role="status"></div><div id="vp" aria-live="polite"></div><div id="vf" role="group" aria-label="Pretpostavljeno slovo" hidden></div>
+    <div class="vr"><button id="vg" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> <span>Govori</span></button><button class="pri" id="vo">Ubaci</button><button class="sec" id="vc" aria-label="Obriši reči">Obriši</button><span class="sp"></span><button id="vh">Primeri</button></div>
   </div>
   <div id="pad" hidden>
     <div id="tabs" role="tablist" aria-label="Simboli"></div><div id="keys"></div>
@@ -1268,7 +1272,7 @@ function noMic(why){setMic(false);const here=!!window.claude?.use,link='https://
     :APPWIN?'Claude aplikacija ne daje stranici prepoznavanje srpskog govora. Kopiraj link i otvori ga u Chrome-u, ili ukucaj reči u polje iznad.'
     :'Mikrofon nije dozvoljen ili ga pregledač ne podržava. U Chrome-u pritisni ikonicu levo od adrese, dozvoli mikrofon i probaj ponovo.',
     ...(here&&!touch?[' ',btn('Kopiraj link',async()=>{try{await navigator.clipboard.writeText(link);toast('Link je kopiran. Nalepi ga u Chrome.')}catch{$('vt').value=link;$('vt').select();toast('Link je u polju, kopiraj ga sa Ctrl+C.')}})]:[]),' (oznaka: '+why+')')}
-function setMic(on,msg){micOn=on;$('vg').setAttribute('aria-pressed',on);$('vg').lastElementChild.textContent=on?'Slušam, stani':'Govori';if(msg!==undefined||on)$('vs').textContent=msg||''}
+function setMic(on,msg){micOn=on;$('vg').setAttribute('aria-pressed',on);$('vg').lastElementChild.textContent=on?'Stani':'Govori';if(msg!==undefined||on)$('vs').textContent=msg||''}
 /* Prepoznavanje rado napiše „X“ i kad je rečeno malo iks; veliko slovo ostaje samo posle reči „veliko“. */
 const small=t=>t.replace(/(veliko |veliki )?(?<![\p{L}\d])(\p{Lu})(?![\p{L}\d])/giu,(m,v,c)=>v?m:c.toLowerCase());
 let vglas=false;const tidy=t=>{vglas=true;return vmode==='auto'?t:vmode==='tekst'?t.replace(/(jednačin[au]|једначин[ау])(\s.*?)(?=kraj|крај|$)/gi,(m,a,b)=>a+small(b)):small(t)};
@@ -1280,7 +1284,7 @@ function heard(fin,part){
     if(/^(potvrdi|primeni|ubaci)$/.test(w)&&vbase){$('vt').value=vbase;preview();return applyVoice()}
     if(vmode!=='tekst'&&!vbase&&/^poni|^vrati$/.test(Govor.radnja(fin)||'')){travel(-1);$('vs').textContent='Vraćena je poslednja izmena.';$('vt').value='';return}
     vbase=glue(vbase,tidy(fin))}
-  $('vt').value=glue(vbase,tidy(part));$('vt').scrollTop=1e4;preview();
+  $('vt').value=glue(vbase,tidy(part));preview();$('vt').scrollTop=1e4;
   if(!part.trim()&&vtip&&(vtip.edit||vtip.act||vtip.k?.gotovo)){$('vs').textContent='Izvršavam za trenutak…';ct=setTimeout(()=>{if(!$('voice').hidden&&vtip)applyVoice()},1300)}}
 function startMic(){
   vbase=$('vt').value;empties=0;
@@ -1308,7 +1312,7 @@ function closeVoice(){if($('voice').hidden)return;stopMic();$('voice').hidden=tr
 const clearMark=()=>document.querySelectorAll('.voiced').forEach(n=>n.classList.remove('voiced'));
 function drawVoice(){
   clearTimeout(ct);$('vm').replaceChildren(...[['auto','Auto'],['tekst','Tekst'],['jed','Jednačina'],['izm','Izmeni']].map(([k,t])=>{const b=el('button',{textContent:t,onclick:()=>{vmode=k;drawVoice()}});b.setAttribute('aria-pressed',k===vmode);if(k==='auto')b.title='Sam prepoznaje tekst, jednačinu i izmenu';return b}));
-  $('vl').textContent=conf().pismo==='cir'?'Ćirilica':'Latinica';$('vl').hidden=vmode!=='tekst'&&vmode!=='auto';
+  $('vl').textContent=conf().pismo==='cir'?'Ћир':'Lat';$('vl').title=$('vl').ariaLabel=conf().pismo==='cir'?'Tekst se piše ćirilicom, promeni u latinicu':'Tekst se piše latinicom, promeni u ćirilicu';$('vl').hidden=vmode!=='tekst'&&vmode!=='auto';
   $('vt').placeholder={auto:'Na primer: sila je f jednako m a, ili: sve ovo pod korenom',tekst:'Na primer: sila je jednačina f jednako m a kraj jednačine zarez u njutnima',jed:'Na primer: iks na kvadrat plus jedan kroz dva',izm:'Na primer: zameni dva sa tri'}[vmode];preview()}
 const mk=t=>{const m=el('span',{className:'m'});try{m.innerHTML=MathLive.convertLatexToMarkup(t,{defaultMode:'math'})}catch{m.textContent=t}return m};
 /* Posle ubacivanja glasom sledeće diktiranje ide iza jednačine, dok korisnik sam ne pomeri kursor. */
@@ -1320,8 +1324,13 @@ const findEdit=t=>Govor.nadjiIzmenu(N.lines,target(),t);
 /* Šta se menja u beleški: samo redovi koji nisu isti. */
 function diff(A,B){let a=0,x=A.length,y=B.length;const e=(l,m)=>JSON.stringify(l.s)===JSON.stringify(m.s);while(a<x&&a<y&&e(A[a],B[a]))a++;while(x>a&&y>a&&e(A[x-1],B[y-1]))x--,y--;return[a,A.slice(a,x),B.slice(a,y)]}
 const rowEl=(l,c='')=>el('p',{className:c},...l.s.map((v,i)=>i%2?mk(v):v));
+/* Slovo koje prepoznavanje govora nije uhvatilo: obeleženo je u jednačini, a dodirom na drugo slovo upisuje se u reči iznad. */
+const obelSlovo=(x,s)=>{for(const q of['\\exists ','\\forall ','\\exists!\\,']){const i=x.indexOf(q+s);if(i>=0)return x.slice(0,i+q.length)+'\\class{pretp}{'+s+'}'+x.slice(i+q.length+s.length)}return x};
+function drawPretp(p){$('vf').hidden=!p;if(!p)return $('vf').replaceChildren();
+  $('vf').replaceChildren(el('span',{textContent:'Slovo se nije čulo. Pretpostavljam:'}),...[p.s,...p.jos.slice(0,2)].map((s,k)=>{const b=el('button',{onclick:()=>{$('vt').value=vbase=Govor.dopisiSlovo($('vt').value,s);if(rec){const x=rec;rec=null;x.abort();if(micOn)listen()}preview()}},mk(s));b.ariaLabel=(k?'Stavi ':'Potvrdi ')+s.replace(/^\\(var)?/,'');b.setAttribute('aria-pressed',!k);return b}))}
 function preview(){
-  clearMark();vtip=null;const t=$('vt').value.trim(),out=[];let label='Ubaci',warn=[];
+  $('vt').style.height='auto';$('vt').style.height=$('vt').scrollHeight+2+'px';
+  clearMark();vtip=null;let pre=null;const t=$('vt').value.trim(),out=[];let label='Ubaci',warn=[];
   if(t&&N){
     const act=Govor.odustao(t)?'ocisti':Govor.radnja(t),nar=Govor.naredba(t),k=!act&&vmode!=='tekst'&&Govor.izvrsi(N.lines,[...target().slice(0,2),vat?0:tpos],t,{pismo:conf().pismo,mala:vglas});
     let cmd=vmode==='izm',e=null;
@@ -1330,12 +1339,12 @@ function preview(){
     else if(k){label='Primeni';if(k.greska)out.push(el('p',{className:'w',textContent:k.greska+(vmode==='auto'?' Ako je ovo rečenica za belešku, izaberi Tekst.':'')}));
       else{vtip={k};warn=k.nepoznato;const[a,x,y]=diff(N.lines,k.redovi),full=l=>l.s.join('').trim();for(const l of x.filter(full).slice(0,4))out.push(rowEl(l,'old'));out.push(el('p',{},y.some(full)?'Biće:':k.redovi.some(full)?'Ovo se briše.':'Briše se cela beleška.'));for(const l of y.filter(full).slice(0,4))out.push(rowEl(l));x.forEach((l,i)=>$('lines').children[a+i]?.classList.add('voiced'))}}
     else if(cmd){label='Primeni';e??=findEdit(t);if(e.greska)out.push(el('p',{className:'w',textContent:e.greska}));else{vtip={edit:e};const f=x=>e.j%2?mk(x):el('span',{textContent:x});const o=el('p',{className:'old'},'Bilo je: ',f(e.old));out.push(o,el('p',{},'Biće: ',e.tex?f(e.tex):'prazno'));$('lines').children[e.i]?.children[e.j]?.classList.add('voiced')}}
-    else if(vmode==='jed'){const q=Govor.razumi(t);warn=q.nepoznato;if(q.tex){vtip={tex:q.tex};out.push(el('p',{},mk(q.tex)))}}
+    else if(vmode==='jed'){const q=Govor.razumi(t);warn=q.nepoznato;pre=q.pretp;if(q.tex){vtip={tex:q.tex};out.push(el('p',{},mk(pre?obelSlovo(q.tex,pre.s):q.tex)))}}
     else if(vmode==='auto'&&adj()&&/^(plus|minus|puta|jednako|manje|vece|veće|[+\-=])/i.test(Govor.latinica(t))&&!Govor.razumi(t).nepoznato.length){vtip={tex:Govor.razumi(t).tex};out.push(el('p',{},mk(vtip.tex)))}
-    else{const q=Govor.tekst(t,conf().pismo,vmode==='auto',vglas);warn=q.nepoznato;const o=q.redovi;
-      vtip=o.length===1&&o[0].s.length===3&&!o[0].s[0].trim()&&/^[.,;]?$/.test(o[0].s[2].trim())?{tex:o[0].s[1]}:{rows:o};if(vtip.tex)out.push(el('p',{},mk(vtip.tex)));else for(const l of q.redovi)out.push(el('p',{},...l.s.map((v,i)=>i%2?mk(v):v)))}
+    else{const q=Govor.tekst(t,conf().pismo,vmode==='auto',vglas);warn=q.nepoznato;pre=q.pretp;const o=q.redovi,mo=v=>mk(pre?obelSlovo(v,pre.s):v);
+      vtip=o.length===1&&o[0].s.length===3&&!o[0].s[0].trim()&&/^[.,;]?$/.test(o[0].s[2].trim())?{tex:o[0].s[1]}:{rows:o};if(vtip.tex)out.push(el('p',{},mo(vtip.tex)));else for(const l of q.redovi)out.push(el('p',{},...l.s.map((v,i)=>i%2?mo(v):v)));if(pre)vtip.pretp=pre.s}
     if(warn.length)out.push(el('p',{className:'w',textContent:'Nisam razumeo i nije u jednačini: '+warn.join(', ')+'. Ispravi reč iznad.'}))}
-  $('vp').replaceChildren(...out);$('vo').textContent=label;$('vo').disabled=!vtip;$('vc').disabled=!t}
+  drawPretp(pre);$('vp').replaceChildren(...out);$('vo').textContent=label;$('vo').disabled=!vtip;$('vc').disabled=!t}
 const zadrzi=(A,B)=>{const[a,x,y]=diff(A,B),d=A.length-B.length;return B.map((l,i)=>{const o=i<a?A[i]:i>=a+y.length?A[i+d]:x.length===y.length?A[i]:null;return o?{...(o.k?{k:o.k}:{}),...(o.g?{g:o.g}:{}),...(o.c?{c:o.c}:{}),...(o.p?{p:o.p}:{}),...(o.o?{o:o.o}:{}),...(o.f?{f:o.f}:{}),...l}:l})};
 function applyVoice(){
   clearTimeout(ct);
@@ -1349,7 +1358,7 @@ function applyVoice(){
     else{if(near&&!tpos){N.lines[i].s[j]=' '+N.lines[i].s[j];tpos=1}insertMath(i,j,tpos,v.tex);vat=[i,j+2]}}
   else{const st=N.lines.map(l=>({...l,s:[...l.s]})),m=Govor.umetniRedove(N.lines,[i,j,tpos],v.rows);N.lines=zadrzi(st,N.lines);drawNote();last=[m[0],m[1]];tpos=m[2];changed(true)}
   $('vt').value='';vbase='';vglas=false;if(rec){const x=rec;rec=null;x.abort();if(micOn)listen()}
-  $('vs').textContent=v.act==='ocisti'?'Reči su obrisane. Reci „izbriši sve“ da obrišeš i belešku.':'Urađeno. Ako nije dobro, pritisni ↶.';if(touch)document.activeElement?.blur?.();preview();$('lines').children[last?.[0]]?.scrollIntoView({block:'nearest'})}
+  $('vs').textContent=v.act==='ocisti'?'Reči su obrisane. Reci „izbriši sve“ da obrišeš i belešku.':v.pretp?'Ubačeno. Slovo '+v.pretp.replace(/^\\(var)?/,'')+' je pretpostavljeno, proveri ga.':'Urađeno. Ako nije dobro, pritisni ↶.';if(touch)document.activeElement?.blur?.();preview();$('lines').children[last?.[0]]?.scrollIntoView({block:'nearest'})}
 function voiceHelp(){
   const g=(t,...x)=>[el('h3',{textContent:t}),...x.map(([a,b])=>el('p',{style:'margin:6px 0'},'„'+a+'“ ',el('br'),b===undefined?'':b))];const J=t=>[t,mk(Govor.razumi(t).tex)];
   modal('Kako da diktiram',...g('Jednačina',...['iks na kvadrat minus četiri iks plus tri jednako nula','razlomak a plus b kroz c minus d kraj','a plus b sve kroz dva','koren iz b na kvadrat minus četiri a c kraj plus jedan','sinus od alfa plus beta','integral od nula do pi sinus iks de iks','limes kad iks teži nuli sinus iks kroz iks','suma od n jednako jedan do beskonačno jedan kroz n na kvadrat','veliko u jednako veliko r puta veliko i','matrica jedan zarez dva novi red tri zarez četiri kraj'].map(J)),
