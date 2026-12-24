@@ -8,7 +8,7 @@
       .replace(/\\operatorname\*?\s*\{\s*\\(?:mathrm|text|mathit|rm)\s*\{([^{}]*)\}\s*\}/g, '\\operatorname{$1}')
       .replace(/\\(?:mathrm|operatorname|text|mathit|rm)\s*\{\s*([a-zA-Z]+)\s*\}/g, (m, w) => FJE[w] ? '\\' + w + ' ' : w === 'd' ? 'd' : w === 'e' ? 'e' : w === 'log' ? '\\log ' : w === 'det' ? '\\det ' : '\u0002' + w + '\u0003')
       .replace(/\\differentialD(?![a-zA-Z])/g, 'd').replace(/\\exponentialE(?![a-zA-Z])/g, 'e').replace(/\\imaginary[IJ](?![a-zA-Z])/g, 'i').replace(/\\[dt]frac(?![a-zA-Z])/g, '\\frac').replace(/\\(?:lvert|rvert|vert|mid)(?![a-zA-Z])/g, '|').replace(/\\lbrack(?![a-zA-Z])/g, '[').replace(/\\rbrack(?![a-zA-Z])/g, ']').replace(/\\lparen(?![a-zA-Z])/g, '(').replace(/\\rparen(?![a-zA-Z])/g, ')').replace(/\\lbrace(?![a-zA-Z])/g, '\\{').replace(/\\rbrace(?![a-zA-Z])/g, '\\}')
-      .replace(/−/g, '-').replace(/π/g, '\\pi ').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\{,\}/g, ',');
+      .replace(/−/g, '-').replace(/π/g, '\\pi ').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\{,\}/g, ',').replace(/…|⋯/g, '\\cdots ').replace(/\.\.\./g, '\\cdots ');
     if (/\\placeholder/.test(s)) stani('Popuni prazno polje u jednačini.');
     return s.match(/\u0002[a-zA-Z]+\u0003|\\begin\s*\{\w+\*?\}|\\end\s*\{\w+\*?\}|\\[a-zA-Z]+|\\[^a-zA-Z]|\d+(?:[.,]\d+)?|\S/g) || [] }
 
@@ -37,6 +37,7 @@
       if (w === 'frac') return razlomak();
       if (w === 'binom') { i++; const a = blok(), b = blok(); return { t: 'bin', a, b } }
       if (w === 'sqrt') { i++; let n = 2; if (pk() === '[') { i++; const q = []; while (pk() !== ']') { if (pk() === undefined) stani('Jednačina nije cela.'); q.push(T[i++]) } i++; n = q.join('').replace(/[{}]/g, ''); if (/^[a-zA-Z]$/.test(n)) return { t: '^', b: blok(), e: { t: '/', a: { t: 'n', v: J }, b: { t: 'v', v: n } } }; if (!/^\d+$/.test(n) || +n < 2 || +n > 50) stani('Red korena mora da bude ceo broj od 2 do 50.'); n = +n } return { t: 'sqrt', n, x: blok() } }
+      if (/^[lc]?dots[bcm]?$/.test(w)) { i++; return { t: 'tac' } }
       if (w === 'boxed') { i++; return blok() } if (w === 'overline') stani('Nadvučeni izraz ne umem da računam.'); if (w === 'cancel') stani('Precrtani deo ne umem da računam.');
       if (w === 'exp') { i++; return { t: '^', b: { t: 'v', v: 'e' }, e: argF() } }
       if (w === 'log' || FJE[w]) { i++; let f = FJE[w], st = null, os = null; for (;;) { if (pk() === '^' && !st) { i++; st = stepB() } else if (w === 'log' && pk() === '_' && !os) { i++; os = blok() } else break }
@@ -80,7 +81,7 @@
     function faktor() { if (pk() === '-') { i++; return { t: 'neg', x: faktor() } } if (pk() === '+') { i++; return faktor() } return stepR(osnova()) }
     function proizR() { if (pk() === '-') { i++; return { t: 'neg', x: proizR() } } let L = [faktor()];
       for (;;) { const o = pk(); if (o === '\\cdot' || o === '\\times' || o === '*' || o === '\\ast') { i++; L.push(faktor()) } else if (o === '/' || o === '\\div' || o === ':') { i++; const b = faktor(); L = [{ t: '/', a: L.length === 1 ? L[0] : { t: '*', a: L }, b }] } else if (pocF()) { if (/^\d/.test(o) && /^\d/.test(T[i - 1])) stani('Dva broja stoje jedan do drugog bez znaka.'); L.push(faktor()) } else break } return L.length === 1 ? L[0] : { t: '*', a: L } }
-    function zbirR() { const L = []; if (pk() === '+') i++; L.push(proizR()); for (;;) { const o = pk(); if (o === '+') { i++; L.push(proizR()) } else if (o === '-') { i++; L.push({ t: 'neg', x: proizR() }) } else if (o === '\\pm' || o === '\\mp') stani('Znak ± ne umem da računam. Napiši posebno sa + i sa −.'); else break } return L.length === 1 ? L[0] : { t: '+', a: L } }
+    function zbirR() { const L = []; if (pk() === '+') i++; L.push(proizR()); for (;;) { const o = pk(); if (o === '+') { i++; L.push(proizR()) } else if (o === '-') { i++; L.push({ t: 'neg', x: proizR() }) } else if (o === '\\pm' || o === '\\mp') stani('Znak ± ne umem da računam. Napiši posebno sa + i sa −.'); else break } if (L.some(q => q.t === 'tac')) return izTacaka(L); return L.length === 1 ? L[0] : { t: '+', a: L } }
 
     if (!T.length) stani('Jednačina je prazna.'); const r = zbirR(); if (i < T.length) { const o = T[i]; stani(o === ')' || o === '}' ? 'Zagrada je viška.' : o === ',' || o === ';' ? 'Zarez između izraza ne umem da računam.' : 'Ne umem da pročitam „' + o.replace(/^\\/, '') + '“.') } return r }
 
