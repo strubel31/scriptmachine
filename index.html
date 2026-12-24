@@ -371,6 +371,7 @@ html,body{height:auto;overflow:visible;background:#fff;color:#000}
 <script src="kopija.js"></script>
 <script src="python.js"></script>
 <script src="crtez.js"></script>
+<script src="logika.js"></script>
 <script src="lib/mathlive.min.js"></script>
 <script>
 {
@@ -1071,7 +1072,8 @@ function otvoriResi(gde,id,x){
   const[i,t0]=m,t=saMat(t0,i),V=Racun.vrsta(t);let A=V.greska?[]:V.A.map(a=>({...a,t}));
   /* susedne jednačine sa više nepoznatih čine sistem */
   if(V.v==='jednacina'){const[a,b]=blok(i),J=N.lines.slice(a,b+1).map((l,k)=>saMat(redTex(l),a+k)),W=J.map(q=>Racun.vrsta(q)),E=J.filter((q,k)=>W[k].v==='jednacina'),nep=new Set(W.filter(w=>w.v==='jednacina').flatMap(w=>w.sl));if(E.length>1&&E.length<=6&&nep.size>1&&nep.size<=E.length+1){const s='\\begin{cases}'+E.join('\\\\')+'\\end{cases}';if(!Racun.vrsta(s).greska)A.unshift({id:'gaus',ime:'Sistem sa '+E.length+' jednačine'.replace('jednačine',E.length>4?'jednačina':'jednačine'),t:s})}}
-  if(FIZ()){const q=Racun.jedinice.resi(t0,veliciniIznad(i));if(q)A.unshift({id:'jedinice',ime:'Izračunaj',t:t0,q})}
+  const LG=Logika.radnje(t0,/računarsk/i.test(N.subject||''));if(LG)A=LG;
+  if(!LG&&FIZ()){const q=Racun.jedinice.resi(t0,veliciniIznad(i));if(q)A.unshift({id:'jedinice',ime:'Izračunaj',t:t0,q})}
   R0={L:N.lines[i],i0:i,get i(){const k=N.lines.indexOf(this.L);return k<0?Math.min(this.i0,N.lines.length-1):k},tex:t0,puno:t,V,A,ak:Math.max(0,id?A.findIndex(a=>a.id===id&&(!x||a.x===x)):0),korak:0,prikaz:conf().prikaz||'rezultat',vid:'resi'};izracunaj();$('res').hidden=false;$('app').classList.add('sa-res');crtajResi();obelezi(i)}
 function obelezi(i){document.querySelectorAll('.line.cilj').forEach(n=>n.classList.remove('cilj'));if(i!==undefined){const L=$('lines').children[i];L?.classList.add('cilj');if(L){const S=$('sheet'),a=S.getBoundingClientRect(),q=$('res').getBoundingClientRect(),dno=innerWidth<=760&&!$('res').hidden?q.top:a.bottom,b=L.getBoundingClientRect();if(b.bottom>dno-8||b.top<a.top+8)S.scrollTop+=b.top-a.top-Math.max(8,Math.min(60,(dno-a.top-b.height)/2))}}}
 /* red je izmenjen dok je panel otvoren: računamo ponovo */
@@ -1098,8 +1100,8 @@ function crtajResi(){
       if(kraj)out.push(rez());else out.push(el('div',{className:'row'},dugme(n<K.length?'Sledeći korak':'Pokaži rezultat',()=>{R0.korak++;crtajResi();const q=B.querySelector('.kor li:last-child');q?.scrollIntoView({block:'nearest'});B.querySelector('.kor + .row .pri')?.focus({preventScroll:true})},'pri')),el('small',{textContent:'Korak '+n+' od '+K.length}))}
     else{const p=R0.korak,ceo=Math.floor(p/2),pola=p%2===1;out.push(el('ol',{className:'kor'},...K.slice(0,Math.min(K.length,ceo+1)).map((k,n)=>redK(k,n,n<ceo||pola))));
       if(ceo>=K.length)out.push(rez());else out.push(el('div',{className:'row'},pola?dugme(ceo+1<K.length?'Sledeći hint':'Pokaži rezultat',()=>{R0.korak++;crtajResi()},'pri'):dugme('Pokaži ovaj korak',()=>{R0.korak++;crtajResi()},'pri')),el('small',{textContent:'Hint '+Math.min(ceo+1,K.length)+' od '+K.length+'. Probaj sam pre nego što otvoriš sledeći.'}))}
-    out.push(el('div',{className:'row dno'},...(R0.A[R0.ak]?.id==='provera'?[]:R0.prikaz==='rezultat'||R0.prikaz==='postupak'&&(conf().koraci!=='jedan'||R0.korak>=K.length)?[dugme('Ubaci rezultat',()=>ubaciRez(false),'pri'),dugme('Ubaci postupak',()=>ubaciRez(true))]:[]),dugme('Sličan zadatak',slicanZ)))}
-  const g=Racun.funkcija(R0.puno);out.push(el('div',{className:'row'},...(g.greska?[]:[dugme('Nacrtaj grafik',()=>{R0.vid='grafik';crtajResi()})]),dugme('Proveri moj postupak',()=>{R0.vid='provera';R0.P=proveriBlok(R0.i);crtajResi()})));
+    out.push(el('div',{className:'row dno'},...(R0.A[R0.ak]?.id==='provera'?[]:R0.prikaz==='rezultat'||R0.prikaz==='postupak'&&(conf().koraci!=='jedan'||R0.korak>=K.length)?[dugme('Ubaci rezultat',()=>ubaciRez(false),'pri'),dugme('Ubaci postupak',()=>ubaciRez(true))]:[]),/^log-/.test(R0.A[R0.ak]?.id)?'':dugme('Sličan zadatak',slicanZ)))}
+  const g=Racun.funkcija(R0.puno);if(!/^log-/.test(R0.A[R0.ak]?.id))out.push(el('div',{className:'row'},...(g.greska?[]:[dugme('Nacrtaj grafik',()=>{R0.vid='grafik';crtajResi()})]),dugme('Proveri moj postupak',()=>{R0.vid='provera';R0.P=proveriBlok(R0.i);crtajResi()})));
   B.replaceChildren(...out);B.scrollTop=0}
 function ubaciRez(ceo){
   const q=R0.q,a=R0.A[R0.ak],i=R0.i,L=N.lines[i],nov=[],vred=/^(rezultat|uprosti|faktor|jedinice)$/.test(a.id)&&!/^\\text/.test(q.rez[0])&&R0.V.v!=='funkcija';commit();
