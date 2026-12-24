@@ -13,7 +13,7 @@ for ime, stil, uzorak, naziv in (('literata', 'opsz.css', '*-opsz-normal.woff2',
     css += (font / stil).read_text().replace(naziv + ' Variable', naziv).replace('./files/', 'fonts/')
 (out / 'lib/pismo.css').write_text(css)
 (here / 'racun.js').write_text(''.join(f.read_text() for f in sorted((here / 'racun').glob('[0-9]*.js'))))  # računanje je pisano u delovima
-for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'kopija.js', 'gemini.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
+for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'kopija.js', 'gemini.js', 'python.js', 'python-radnik.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
 for f in (here / 'ikone').iterdir(): shutil.copyfile(f, out / f.name)
 h = (here / 'index.html').read_text()
 def rep(a, b):
@@ -29,8 +29,9 @@ assert 'https://cdn' not in h and 'googleapis' not in h
 (out / 'index.html').write_text(h)
 (out / 'manifest.webmanifest').write_text(json.dumps({'name': 'scriptmachine', 'short_name': 'scriptmachine', 'description': 'Sveska za jednačine', 'lang': 'sr-Latn', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#061a2d', 'theme_color': '#061a2d',
     'icons': [{'src': 'ikona-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'ikona-512.png', 'sizes': '512x512', 'type': 'image/png'}, {'src': 'ikona-maska.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, ensure_ascii=False, indent=1))
-files = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and not p.name.startswith('LICENSE') and p.name != 'index.html')
+shutil.copytree(here / 'py', out / 'py')  # Pyodide 314.0.8 (MPL-2.0), pravi Python; sw.js ga čuva posebno
+files = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and not p.name.startswith('LICENSE') and p.name != 'index.html' and p.parent.name != 'py')
 ver = hashlib.sha256(b''.join((out / f).read_bytes() for f in files + ['index.html']) + (here / 'sw.js').read_bytes()).hexdigest()[:10]
-(out / 'sw.js').write_text((here / 'sw.js').read_text().replace("scriptmachine-VERZIJA'", f"scriptmachine-{ver}'").replace('= FAJLOVI', '= ' + json.dumps(['./'] + files)))
+(out / 'sw.js').write_text((here / 'sw.js').read_text().replace("scriptmachine-VERZIJA'", f"scriptmachine-{ver}'").replace('PYVER', hashlib.sha256(b''.join(f.read_bytes() for f in sorted((here / 'py').iterdir()))).hexdigest()[:10]).replace('= FAJLOVI', '= ' + json.dumps(['./'] + files)))
 (out / '.nojekyll').write_text('')
 print(ver, len(files), 'fajlova', sum(p.stat().st_size for p in out.rglob('*') if p.is_file()) // 1024, 'KB')
