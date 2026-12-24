@@ -523,12 +523,21 @@ let N=null,hist=[],hi=0,last=null; /* last = [redak, segment] poslednjeg fokusa 
 function open(id){fioka(false);const a=$('app');a.classList.remove('ulaz');void a.offsetWidth;a.classList.add('ulaz');S.open=id;persist();$('app').dataset.view='note';reopen();drawList();$('sheet').scrollTop=0}
 function reopen(){zatvoriResi();N=S.docs[S.open];if(!N||N.dead)return close();N.lines.forEach(bezPraznih);hist=[snapN()];hi=0;last=null;drawNote()}
 function close(){S.open=null;N=null;persist();$('app').dataset.view='list';closeVoice();zatvoriResi();for(const i of['bar','dock','sheet','pad','tip'])$(i).hidden=true;$('empty').hidden=false;drawHome()}
-const snapN=()=>JSON.stringify([N.title,N.subject,N.lines]);
+/* Istorija: svaki otkucan ili obrisan znak je jedan korak. Red koji se nije promenio deli se sa prethodnim korakom, pa ni hiljadu koraka ne troši mnogo memorije. */
+const kurs=()=>{const a=document.activeElement;if(!a?.matches?.('#lines .t,#lines math-field'))return last&&[last[0],last[1],'end'];return[...idx(a),a.matches('.t')?caretAt(a)[0]:a.position]};
+const snapN=()=>{const p=hist[hi]?.L||[];return{t:N.title,p:N.subject,L:N.lines.map((l,i)=>{const s=JSON.stringify(l);return s===p[i]?p[i]:p.includes(s)?p[p.indexOf(s)]:s}),k:kurs()}},istoS=(a,b)=>a&&a.t===b.t&&a.p===b.p&&a.L.length===b.L.length&&a.L.every((s,i)=>s===b.L[i]);
 let ht,osT;function changed(now){
-  touchDoc(N);if(R0){clearTimeout(osT);osT=setTimeout(osveziResi,500)}clearTimeout(ht);if(now)commit();else ht=setTimeout(commit,450);
+  touchDoc(N);if(R0){clearTimeout(osT);osT=setTimeout(osveziResi,500)}if(now)commit();else if(!ht){ht=1;queueMicrotask(()=>ht&&commit())} /* posle svakog pritiska, a ne po satu: brzo kucanje se ne spaja u jedan korak */
 }
-function commit(){clearTimeout(ht);if(!N)return;const s=snapN();if(s===hist[hi])return;hist=hist.slice(Math.max(0,hi-150),hi+1);hist.push(s);hi=hist.length-1}
-function travel(d){commit();if(!N||hi+d<0||hi+d>=hist.length)return;hi+=d;[N.title,N.subject,N.lines]=JSON.parse(hist[hi]);touchDoc(N);const p=last;drawNote();if(p)place(Math.min(p[0],N.lines.length-1),p[1],'end');drawList()}
+function commit(){ht=0;if(!N)return;const s=snapN();if(istoS(hist[hi],s)){hist[hi].k=s.k;return}hist=hist.slice(Math.max(0,hi-1000),hi+1);hist.push(s);hi=hist.length-1}
+/* Vraća jedan korak i crta samo redove koji su drugačiji; kursor ide na mesto gde je tada bio. */
+function travel(d){commit();if(!N||hi+d<0||hi+d>=hist.length)return false;const A=hist[hi],B=hist[hi+=d];N.title=B.t;const sub=N.subject!==B.p;N.subject=B.p;
+  let a=0,x=A.L.length,y=B.L.length;while(a<x&&a<y&&A.L[a]===B.L[a])a++;while(x>a&&y>a&&A.L[x-1]===B.L[y-1])x--,y--;
+  N.lines.splice(a,x-a,...B.L.slice(a,y).map(s=>JSON.parse(s)));touchDoc(N);
+  if(sub||$('lines').children.length!==A.L.length)drawNote();else{if($('title').value!==N.title)$('title').value=N.title;const D=[...$('lines').children].slice(a,x),nov=N.lines.slice(a,y).map(drawLine),iza=$('lines').children[x]||null;for(const n of nov)$('lines').insertBefore(n,iza);D.forEach(n=>n.remove());marks()}
+  const k=B.k,i=k&&N.lines[k[0]]?k[0]:Math.min(a,N.lines.length-1),s=N.lines[i].s,j=k&&k[0]===i?Math.min(k[1],s.length-1):s.length-1,at=k&&k[0]===i&&k[1]===j?k[2]:'end';last=[i,j];
+  if($('voice').hidden){place(i,j,j%2?'end':at);if(j%2&&typeof at==='number'){const n=$('lines').children[i].children[j];n.position=Math.min(at,n.lastOffset)}}else $('lines').children[i]?.scrollIntoView({block:'nearest'});
+  drawList();return true}
 
 /* ---------- Beleška: red = [tekst, jednačina, tekst, jednačina, … tekst] ---------- */
 function drawNote(){
@@ -635,9 +644,9 @@ function mathSeg(v){
   n.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase();if(k==='m'){e.preventDefault();e.stopPropagation();step(...idx(n),1)}if(k==='d'){e.preventDefault();e.stopPropagation();prepisi()}return}
     if(e.key==='Tab'&&!e.shiftKey&&/=$/.test(n.value)&&!tipV)nudi();if(e.key==='Tab'&&!e.shiftKey&&tipV){e.preventDefault();e.stopPropagation();return tipV()}
-    if(e.key==='Enter'||e.key==='Backspace'){if(special(e.key)){e.preventDefault();e.stopPropagation()}return}
+    if(e.key==='Enter'||e.key==='Backspace'){if(special(e.key,e.repeat)){e.preventDefault();e.stopPropagation()}return}
     if(e.key.length!==1){if(e.key!=='Shift'&&e.key!=='AltGraph'){buf='';exp=null;typedFrac=null}return}
-    const ch=lat(e.key);orig=e.key;if(typed(ch)||ch!==e.key){e.preventDefault();e.stopPropagation();if(ch!==e.key&&!handled)raw(ch)}
+    const ch=lat(e.key);orig=e.key;const dir=ch!==e.key||/^[<>]$/.test(ch);if(typed(ch)||dir){e.preventDefault();e.stopPropagation();if(dir&&!handled)raw(ch)}
   },true);
   return n;
 }
@@ -646,7 +655,8 @@ function fit(n){
   if(!n.isConnected)return;n.style.fontSize='';const c=n.shadowRoot?.querySelector('.ML__content'),b=c?.querySelector('.ML__latex')||c?.firstElementChild;if(!b)return;
   const have=c.clientWidth,need=Math.max(c.scrollWidth,b.getBoundingClientRect().width);if(need>have+1)n.style.fontSize=Math.max(12,Math.floor(21*have/need*10-3)/10)+'px'}
 let fw=0;const fitRo=new ResizeObserver(()=>{const w=$('lines').clientWidth;if(w!==fw){fw=w;document.querySelectorAll('math-field').forEach(fit)}});fitRo.observe($('lines'));
-const raw=ch=>mf.executeCommand(['typedText',ch,{focus:true,simulateKeystroke:true}]);
+/* < i > se upisuju direktno: MathLive ih na nekim rasporedima tastera čita kao početak LaTeX komande („\\“). */
+const raw=ch=>/^[<>]$/.test(ch)?mf.insert(ch,{mode:'math',format:'latex',selectionMode:'after',focus:true}):mf.executeCommand(['typedText',ch,{focus:true,simulateKeystroke:true}]);
 const fire=()=>mf.dispatchEvent(new Event('input',{bubbles:true}));
 let orig='',recS=null;
 /* Reč posle razmaka iza gotovog izraza („x>0 onda“) nije proizvod slova nego tekst. */
@@ -658,13 +668,13 @@ function recUTekst(ch){
 function prebaciRec(q,kraj){const[i,j]=idx(mf),s=N.lines[i].s;s[j]=q.value;const t=' '+q.o+kraj;s[j+1]=t+s[j+1].replace(/^ /,'');redraw(i);buf='';exp=null;typedFrac=null;razmak=null;setTimeout(()=>place(i,j+1,t.length));changed()}
 let handled=false,razmak=null; /* dva razmaka na kraju jednačine nastavljaju tekst, jedan izlazi iz stepena ili razlomka */
 const naKrajuGrupe=()=>{const v=mf.value,s=mf.selection;let ok=false;quiet=true;try{const p=mf.position;mf.insert(MK,{mode:'math',format:'latex',focus:false,feedback:false});ok=/\\maltese ?\}/.test(mf.value)||/[\^_]\\maltese/.test(mf.value);mf.value=v;mf.selection=s;mf.position=p}finally{quiet=false}return ok};
-function special(k){
+function special(k,drzi){
   const[i,j]=idx(mf);
   if(k==='Enter'){if(recS?.f===mf&&[...recS.o].length>1&&!WORDS[recS.k]){const q=recS;recS=null;prebaciRec(q,'');setTimeout(()=>{const s=N.lines[i].s;splitLine(i,j+1,s[j+1].length,s[j+1].length)},5);return true}recS=null;autoM=null;buf='';exp=null;typedFrac=null;const s=N.lines[i].s;if(!mf.value&&s.length===3&&!s[0]&&!s[2])dropMath(i,j);else newMathLine(i);return true}
   if(recS){recS.k=recS.k.slice(0,-1);recS.o=[...recS.o].slice(0,-1).join('')}
   if(autoM&&autoM.f===mf&&mf.value===autoM.after){vratiTekst();return true}autoM=null;
   if(exp&&exp.f===mf&&mf.value===exp.after){revert();buf='';return true}
-  buf='';exp=null;typedFrac=null;if(!mf.value){dropMath(i,j);return true}return skiniRazlomak();
+  buf='';exp=null;typedFrac=null;if(!mf.value){dropMath(i,j);return true}return brisi(drzi);
 }
 function revert(){const x=exp;exp=null;mf.value=x.value;mf.position=x.pos;for(const c of x.key)mf.insert(c,{mode:'math',focus:true,feedback:false});mf.focus();fire();return x}
 /* Vraća true kada je znak već obrađen ovde. */
@@ -702,18 +712,72 @@ function typed(ch){
 }
 function izadji(){if(!/\d$/.test(mf.getValue(0,mf.position)))return false;return edit((a,b)=>b[0]==='}'&&(/_\{\d+$/.test(a)||/(^|[^e\d])\^\{-?\d+$/.test(a))?[a+'}',b.slice(1)]:null)}
 function put(tex){mf.insert(tex,{insertionMode:'replaceSelection',selectionMode:'placeholder',format:'latex',focus:true,feedback:false});mf.focus();fire()}
-function press(ch){mf.focus();if(ch==='Enter'||ch==='Backspace'){if(!special(ch)){mf.executeCommand('deleteBackward');popuni()||fire()}return}if(!typed(ch)){raw(ch);fire()}}
+function press(ch,drzi){mf.focus();if(ch==='Enter'||ch==='Backspace'){if(!special(ch,drzi)){mf.executeCommand('deleteBackward');popuni()||fire()}return}if(!typed(ch)){raw(ch);fire()}}
 /* Kursor je u razlomku u kome još ništa ne piše: još jedan razlomak tu bi samo napravio gomilu praznih mesta. */
 const PM='(?:\\\\placeholder\\{\\})?',RB=new RegExp('\\\\frac\\{'+PM+'$'),RI=new RegExp('^\\}\\{'+PM+'\\}'),RP=new RegExp('\\\\frac\\{'+PM+'\\}\\{'+PM+'$');
 function uPraznom(){if(!/\\frac/.test(mf.value))return false;let x=false;edit((a,b)=>{x=RB.test(a)&&RI.test(b)||RP.test(a)&&b[0]==='}';return null});return x}
-/* Obrisan ceo brojilac ili imenilac: na njegovom mestu ostaje vidljivo prazno polje, ne gola crta. */
-function popuni(){return /\\frac\{\}|\\frac.*\}\{\}/.test(mf.value)&&edit((a,b)=>b[0]==='}'&&a.endsWith('{')&&(a.endsWith('\\frac{')||(()=>{for(let f=a.lastIndexOf('\\frac');f>=0;f=f?a.lastIndexOf('\\frac',f-1):-1){const n=group(a,f+5);if(n&&n[1]===a.length-1)return true}})())?[a,'\\placeholder{}'+b]:null)}
-/* Brisanje na praznom mestu u razlomku sklanja crtu, a ono što je već napisano ostaje. */
-function skiniRazlomak(){
-  if(!/\\frac/.test(mf.value)||!mf.selectionIsCollapsed&&!/^\\placeholder\{\}$/.test(mf.getValue(mf.selection).trim()))return false;
-  return edit((a,b)=>{if(b[0]!=='}')return null;const q=a.replace(/\\placeholder\{\}$/,'');if(!q.endsWith('{'))return null;
-    if(q.endsWith('\\frac{')){const d=group(b,1);return d&&[q.slice(0,-6),(/^(\\placeholder\{\})?$/.test(d[0])?'':d[0])+b.slice(d[1])]}
-    for(let f=q.lastIndexOf('\\frac');f>=0;f=f?q.lastIndexOf('\\frac',f-1):-1){const n=group(q,f+5);if(n&&n[1]===q.length-1)return[q.slice(0,f)+(/^\\placeholder\{\}$/.test(n[0])?'':n[0]),b.slice(1)]}return null})}
+/* ---------- Brisanje ----------
+   Jedan pritisak na ⌫ skloni tačno jednu vidljivu stvar: znak levo od kursora ili, kad je mesto prazno, okvir oko njega (crtu, koren, zagradu).
+   Radi se nad LaTeX zapisom sa obe strane kursora (a = pre, b = posle), jer ugrađeno brisanje ume da odskoči na početak i tu stane. */
+const PH='\\placeholder{}',bezPH=t=>t.replace(/\\placeholder\{[^{}]*\}/g,'').trim(),spoj=(...L)=>L.map(bezPH).filter(Boolean).reduce((x,y)=>join(x,y),'');
+/* kraj argumenta koji počinje na t[i] */
+function arg(t,i){while(t[i]===' ')i++;if(t[i]==='{')return group(t,i);if(t[i]==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(t.slice(i));return[m[0],i+m[0].length]}return t[i]===undefined?null:[t[i],i+1]}
+/* x^2 → x^{2}, \frac12 → \frac{1}{2}: svaki argument u zagradama, pa ostatak ima samo jedan oblik da čita */
+function pun(t){let o='';for(let i=0;i<t.length;){const c=t.slice(i),f=/^\\(?:[dt]?frac|binom)(?![a-zA-Z])/.exec(c),k=/^\\sqrt(?![a-zA-Z])\s*(\[)?/.exec(c);
+    if(f||k||/^[_^]/.test(c)){let n=f?2:1,e;if(k){o+='\\sqrt';e=i+5;while(t[e]===' ')e++;if(k[1]){let d=0,q=e+1;for(;q<t.length;q++){if(t[q]==='\\'){q++;continue}if(/[{[]/.test(t[q]))d++;if(t[q]==='}'||d&&t[q]===']'){d--;continue}if(t[q]===']'&&!d)break}o+='['+pun(t.slice(e+1,q))+']';e=q+1}}else{o+=f?f[0]:c[0];e=i+(f?f[0].length:1)}
+      while(n--){const g=arg(t,e);if(!g)break;o+='{'+pun(g[0])+'}';e=g[1]}i=e;continue}
+    const m=/^\\([a-zA-Z]+|[\s\S])/.exec(c);const z=m?m[0]:c[0];o+=z;i+=z.length}return o}
+const OTVOR=/(\\left(\\[a-zA-Z]+|\\[{}|]|[^\\a-zA-Z\s])|\\begin\{\w+\*?\}|\\sqrt\[|\\\\|(?<!\\)&|(?<!\\)\{)$/,ZATVOR=/^\s*(\}|\]|\\right(?![a-zA-Z])|&|\\\\|\\end\{)/;
+const desno=a=>/(^|[^\\])(\\\\)*\\\s$/.test(a)?a:a.trimEnd(),popuni1=(a,b)=>[a,OTVOR.test(desno(a))&&ZATVOR.test(b)&&!/^\s*\]/.test(b)||/\\sqrt\[$/.test(a)&&/^\s*\]/.test(b)?PH+b:b];
+/* početak grupe koja se završava na kraju a */
+function pocetak(a){let d=0;for(let k=a.length-1;k>=0;k--){if((a[k]==='}'||a[k]==='{')&&/(^|[^\\])(\\\\)*\\$/.test(a.slice(0,k)))continue;if(a[k]==='}')d++;if(a[k]==='{'&&!--d)return k}return-1}
+/* dokle ide otvorena grupa u b: indeks zatvarača */
+function krajGr(b,z){let d=0;for(let k=0;k<b.length;k++){if(b[k]==='\\'){k++;continue}if(b[k]===z&&!d)return k;if(b[k]==='{'||z===']'&&b[k]==='[')d++;if(b[k]==='}'||z===']'&&b[k]===']')d--}return-1}
+function krajLR(b){let d=0;const re=/\\(left|right)(?![a-zA-Z])\s*(\\[a-zA-Z]+|\\[{}|]|[\s\S])/g;for(let m;m=re.exec(b);)if(m[1]==='left')d++;else if(!d--)return[m.index,re.lastIndex];return null}
+/* indeksi i stepeni koji ostanu bez osnove idu uz ono levo, a bez osnove postaju običan zapis */
+function repovi(b){let r='';for(let m;m=/^\s*[_^]\{/.exec(b);){const g=group(b,m[0].length-1);r+=m[0].trim()+g[0]+'}';b=b.slice(g[1])}return[r,b]}
+function bezOmota(pre,c,r){if(!bezPH(c)){const[rep,ost]=repovi(r);if(rep&&!pre)return[pre,spoj(...[...rep.matchAll(/[_^]\{/g)].length?rep.split(/(?=[_^]\{)/).map(x=>x.slice(2,-1)):[])+ost];if(rep){const p=[];let t=rep;for(let m;m=/^[_^]\{/.exec(t);){const g=group(t,1);p.push(g[0]);t=t.slice(g[1])}return[pre,join(spoj(...p),ost)]}return[pre,r]}return[pre,join(bezPH(c)===c.trim()?c:c,r)]}
+function skiniOmot(a,b){
+  let m;
+  if(/(\\\\|(?<!\\)&|\\begin\{\w+\*?\})$/.test(a)&&!/\\left\\\\$/.test(a)){
+    let d=0,s=-1;const re=/\\(begin|end)\{(\w+\*?)\}/g,B=[...a.matchAll(re)];for(let k=B.length-1;k>=0;k--){if(B[k][1]==='end')d++;else if(!d--){s=k;break}}
+    if(s<0)return obrisi(a.replace(/(\\\\|&)$/,''),b);const od=B[s].index,tb=od+B[s][0].length;d=0;let K=null;for(const q of b.matchAll(re)){if(q[1]==='begin')d++;else if(!d--){K=q;break}}if(!K)return null;
+    const telo=a.slice(tb)+b.slice(0,K.index),posle=b.slice(K.index+K[0].length);
+    if(!bezPH(telo).replace(/\\\\|&|\s/g,''))return bezOmota(a.slice(0,od),'',posle);
+    const cel=x=>ZATVOR.test(x)?PH+x:x;
+    if(a.length>tb){const z=/(\\\\|&)$/.exec(a)[0];return obrisi(a.slice(0,-z.length),z+cel(b),true)}
+    return obrisi(a.slice(0,tb)+cel(b.slice(0,K.index)+'\\end').replace(/\\end$/,''),b.slice(K.index),true)}
+  if(m=/\\left(\\[a-zA-Z]+|\\[{}|]|[^\\a-zA-Z\s])$/.exec(a)){const k=krajLR(b);return k?bezOmota(a.slice(0,m.index),b.slice(0,k[0]),b.slice(k[1])):[a.slice(0,m.index),b]}
+  if(/\\sqrt\[$/.test(a)){const k=krajGr(b,']'),c=b.slice(0,k),g=group(b,k+1);return bezPH(c)?[a.slice(0,-6),spoj(c,g[0])+b.slice(g[1])]:[a.slice(0,-1)+'{',b.slice(k+2)]}
+  const k=krajGr(b,'}'),c=b.slice(0,k),r=b.slice(k+1),p=a.slice(0,-1);
+  if(/[_^]$/.test(p)){const[rep,ost]=repovi(r);return[p.slice(0,-1)+rep,join(bezPH(c),ost)]}
+  if(m=/\\(?:[dt]?frac|binom)$/.exec(p)){const g=group(r,0);return bezOmota(p.slice(0,m.index),spoj(c,g[0]),r.slice(g[1]))}
+  if(/\}$/.test(p)){const o=pocetak(p);if(m=/\\(?:[dt]?frac|binom)$/.exec(p.slice(0,o))){const n=bezPH(p.slice(o+1,-1));return n?[join(p.slice(0,m.index),n),join(bezPH(c),r)]:bezOmota(p.slice(0,m.index),c,r)}}
+  if(/\]$/.test(p)){const o=p.lastIndexOf('\\sqrt[');if(o>=0){const n=bezPH(p.slice(o+6,-1));return n?[join(p.slice(0,o),n),join(bezPH(c),r)]:bezOmota(p.slice(0,o),c,r)}}
+  if(m=/\\[a-zA-Z]+$/.exec(p))return bezOmota(p.slice(0,m.index),c,r);
+  return[p,join(c,r)]}
+function obrisi(a,b,usao=false){
+  /* ime funkcije (tg, rang) i jedinica su jedan znak i kad je kursor usred njih */
+  for(let g;g=/^[\s\S]*\\(operatorname\*?|mathrm|mathbb)\{[^{}]*(\{\})?[^{}]*$/.exec(a);){const o=a.lastIndexOf('\\'+g[1]+'{'),k=krajGr(b,'}');if(k<0||pocetak(a.slice(o+g[1].length+1)+'}')!==0)break;a=a.slice(0,o);b=b.slice(k+1);if(!/\\(operatorname\*?|mathrm)\{$/.test(desno(a)))return popuni1(a,b)}
+  for(let n=0;n<200;n++){a=desno(a);if(!a)return usao?[a,b]:null;let m;
+    if(a.endsWith(PH)){a=desno(a.slice(0,-PH.length));if(!OTVOR.test(a))return[a,b];continue}
+    if(OTVOR.test(a)){const q=skiniOmot(a,b);return q&&popuni1(...q)}
+    if(m=/\\right\s*(\\[a-zA-Z]+|\\[{}|]|[^\\a-zA-Z\s])$/.exec(a)||/\\end\{\w+\*?\}$/.exec(a)){a=a.slice(0,m.index);b=m[0]+b;usao=true;continue}
+    if(/\{,\}$/.test(a))return popuni1(a.slice(0,-3),b);
+    if(a.endsWith('}')&&!/(^|[^\\])(\\\\)*\\\}$/.test(a)){const o=pocetak(a);if(m=/\\(mathbb|mathrm|operatorname\*?|text|mathcal|mathbf|mathit)$/.exec(a.slice(0,o)))return popuni1(a.slice(0,m.index),b);a=a.slice(0,-1);b='}'+b;usao=true;continue}
+    m=/\\([a-zA-Z]+|[\s\S])$/.exec(a);a=a.slice(0,m?m.index:-1);
+    if(usao&&/[_^]\{$/.test(a)&&/^\s*\}/.test(b)){const[rep,ost]=repovi(b.replace(/^\s*\}/,''));return popuni1(a.slice(0,-2)+rep,ost)}
+    return popuni1(a,b)}
+  return null}
+/* drzi = ⌫ se drži: na početku izraza tada staje, a dodir na početku prebaci kursor na kraj, da nijedan pritisak ne bude bez učinka */
+function brisi(drzi){
+  if(!mf.selectionIsCollapsed&&!/^\\placeholder\{[^{}]*\}$/.test(mf.getValue(mf.selection).trim()))return false;
+  let poc=false;const ok=edit((a,b)=>{try{const[x,y]=pun(a+'\u0001'+b).split('\u0001'),q=obrisi(x,y);if(!q)poc=true;return q}catch{return null}});
+  if(ok)return true;if(!poc)return false;
+  if(!bezPH(mf.value)){mf.value='';fire();return true}
+  if(!drzi)mf.position=mf.lastOffset;return true}
+/* posle brisanja označenog dela: umesto rupe ostaje vidljivo prazno polje */
+function popuni(){return /[{[&]\s*[}\]&\\]/.test(mf.value)&&edit((a,b)=>{const q=popuni1(...pun(a+'\u0001'+b).split('\u0001'));return q[1].startsWith(PH)&&!b.startsWith(PH)?q:null})}
 function symbol(s){
   buf='';exp=null;typedFrac=null;mf.focus();
   /* Okvir bez označenog dela uokviruje celu jednačinu. */
@@ -818,16 +882,16 @@ function cycleFrac(){
 let tab=touch?'123':'Često',caps=false;
 /* poslednja kolona su promenljive koje taj predmet najviše koristi */
 const SLOVA=()=>/elektro/i.test(N?.subject||'')?['V','I','R','t']:/fizi/i.test(N?.subject||'')?['x','v','t','m']:/račun|algorit|program/i.test(N?.subject||'')?['A','B','C','n']:['x','y','n','a'];
-/* Na telefonu ⌫ stoji na kraju poslednjeg reda znakova, tačno iznad ↵, kao na običnoj tastaturi. Zato je > tamo dug pritisak na <. */
+/* Na telefonu ⌫ stoji na kraju poslednjeg reda znakova, tačno iznad ↵, kao na običnoj tastaturi. Zato je četvrta promenljiva (a, t, m…) tamo dug pritisak na treću. */
 const vodor=()=>touch&&innerHeight<=520&&innerWidth>innerHeight,telTast=()=>touch&&(innerWidth<=760||vodor());
-const NUM=()=>{const v=SLOVA();if(vodor())return['1','2','3','4','5','6','7','8','9','0','+','-','=',v[0],v[1],'(',')','/','·','^','_','²','√',',','<',v[2],v[3]];return['7','8','9','/','(',')',v[0],'4','5','6','·','^','_',v[1],'1','2','3','-','²','√',v[2],'0',',','=','+',...(telTast()?[]:['<']),telTast()?'<':'>',v[3]]};
+const NUM=()=>{const v=SLOVA();if(vodor())return['1','2','3','4','5','6','7','8','9','0','+','-','=',v[0],v[1],'(',')','/','·','^','_','²','√',',','<','>',v[2],v[3]];return['7','8','9','/','(',')',v[0],'4','5','6','·','^','_',v[1],'1','2','3','-','²','√',v[2],'0',',','=','+','<','>',...(telTast()?[]:[v[3]])]};
 /* Duži pritisak: srodni znakovi. Prvi se upiše čim pustiš, do ostalih se prevuče prst. */
-const DRZI={'(':['[','{ }','|x|'],')':[']'],'=':['≠','≈','⇒','⇔'],'<':['>','≤','∈','⊂'],'>':['≥','→'],'+':['±','∑','⊕'],'-':['∓','¬'],'·':['×','∘','⊙'],'^':['ᵀ','⁻¹','′'],'_':['ₙ','₀'],'√':['ⁿ√','|x|'],',':[';',':','!'],'/':['∂⁄∂x','d⁄dx'],
+const DRZI={'(':['[','{ }','|x|'],')':[']'],'=':['≠','≈','⇒','⇔'],'<':['≤','∈','⊂'],'>':['≥','→'],'+':['±','∑','⊕'],'-':['∓','¬'],'·':['×','∘','⊙'],'^':['ᵀ','⁻¹','′'],'_':['ₙ','₀'],'√':['ⁿ√','|x|'],',':[';',':','!'],'/':['∂⁄∂x','d⁄dx'],
   a:['α','∀'],b:['β'],c:['ℂ'],d:['∂','δ','Δ'],e:['ε','∃'],f:['φ','Φ'],g:['γ','Γ'],h:['η'],i:['∞'],l:['λ','Λ'],m:['μ'],n:['ν','ℕ','∞'],o:['ω','Ω'],p:['π','ψ','Ψ'],q:['θ','ℚ'],r:['ρ','ℝ'],s:['σ','Σ'],t:['τ','θ'],w:['ω'],x:['ξ','χ'],z:['ζ','ℤ'],k:['κ']};
 const DTEX={'{ }':'\\left\\{#?\\right\\}','|x|':'\\left|#?\\right|','⁻¹':'^{-1}','ₙ':'_{n}','₀':'_{0}','κ':'\\kappa ','∓':'\\mp ','∑':'\\sum_{#?}^{#?}'};
 function srodni(c){
   if(/^\d$/.test(c))return[['₀₁₂₃₄₅₆₇₈₉'[c],()=>ubaciT('_{'+c+'}')],['⁰¹²³⁴⁵⁶⁷⁸⁹'[c],()=>ubaciT('^{'+c+'}')]];
-  const m=c.toLowerCase(),L=[];if(/^[a-z]$/.test(c))L.push([c.toUpperCase(),()=>press(c.toUpperCase())]);else if(/^[A-Z]$/.test(c))L.push([m,()=>press(m)]);
+  const m=c.toLowerCase(),L=[],v=SLOVA();if(tab==='123'&&telTast()&&!vodor()&&c===v[2])L.push([v[3],()=>press(v[3])]);if(/^[a-z]$/.test(c))L.push([c.toUpperCase(),()=>press(c.toUpperCase())]);else if(/^[A-Z]$/.test(c))L.push([m,()=>press(m)]);
   for(const z of DRZI[c]||(m!==c&&DRZI[m])||[]){const q=SYMS.find(s=>s.face===z);L.push([z,DTEX[z]?()=>ubaciT(DTEX[z]):q?()=>symbol(q):()=>press(z)])}return L}
 function ubaciT(t,b=0){mf.focus();buf='';exp=null;if(b){const p=mf.position;mf.selection={ranges:[[p-b,p]],direction:'forward'};mf.executeCommand('deleteBackward')}put(t)}
 /* Taster: radi na svaki prst posebno, pa brzo kucanje sa dva palca ne gubi slova. */
@@ -839,7 +903,7 @@ function taster(b,f,L=[],ponavlja=false){
   b.type='button';b.tabIndex=-1;b.addEventListener('mousedown',e=>e.preventDefault());let id=null,t,M=null,iz=-1,x0=0;if(L.length||ponavlja)b.style.touchAction='none';
   const zat=()=>{clearTimeout(t);clearInterval(t);M?.remove();M=null;meniT=null;id=null};
   b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return e.preventDefault();meniT?.();id=e.pointerId;x0=e.clientX;b.classList.add('dole');
-    if(ponavlja)t=setTimeout(()=>{id=-2;t=setInterval(()=>{if(!mf?.isConnected||!b.isConnected)return zat();f()},75)},420);
+    if(ponavlja)t=setTimeout(()=>{id=-2;t=setInterval(()=>{if(!mf?.isConnected||!b.isConnected)return zat();f(true)},75)},420);
     else if(L.length)t=setTimeout(()=>{navigator.vibrate?.(8);iz=0;M=el('div',{id:'drz'},...L.map(([z])=>el('span',{textContent:z})));document.body.append(M);meniT=zat;const r=b.getBoundingClientRect(),w=M.offsetWidth;M.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-24))+'px';M.style.top=r.top-M.offsetHeight-6+'px';M.children[0].className='iz'},330)});
   b.addEventListener('pointermove',e=>{if(e.pointerId!==id||!M)return;const X=[...M.children],q=X.map(n=>n.getBoundingClientRect());let n=q.findIndex(r=>e.clientX<r.right);if(n<0)n=X.length-1;iz=Math.abs(e.clientX-x0)<14?0:n;if(e.clientY>b.getBoundingClientRect().bottom+30)iz=-1;X.forEach((n,i)=>n.className=i===iz?'iz':'')});
   b.addEventListener('pointerup',e=>{b.classList.remove('dole');if(e.pointerType==='mouse')return;dodir=Date.now();const moj=e.pointerId===id,m=M,k=iz,r=b.getBoundingClientRect(),unutra=e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12;zat();if(!moj||!mf?.isConnected)return;if(m){if(k>=0)L[k][1]()}else if(unutra)f()});
@@ -856,6 +920,8 @@ function ime(b,t){let m=null,k=null,v=false;const kraj=()=>{clearTimeout(k);m?.r
   b.addEventListener('pointerdown',e=>{v=false;if(e.pointerType==='mouse')return;kraj();k=setTimeout(()=>{v=true;navigator.vibrate?.(8);m=el('div',{id:'drz',className:'ime',textContent:t});document.body.append(m);const r=b.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left+r.width/2-m.offsetWidth/2))+'px';m.style.top=r.top-m.offsetHeight-6+'px'},380)});
   for(const d of['pointerup','pointercancel','pointerleave'])b.addEventListener(d,kraj);b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',e=>{if(v){v=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+/* Držanje ⌫ briše znak po znak brzo i usput nudi da se skloni cela jednačina. */
+function brisiTaster(drzi){drzi=drzi===true;if(drzi&&mf.value&&!brisiTaster.t){const f=mf;brisiTaster.t=setTimeout(()=>brisiTaster.t=0,1500);toast('Brišem znak po znak.','Obriši celu',()=>{if(!f.isConnected||!f.value)return;commit();const[i,j]=idx(f);N.lines[i].s[j]='';redraw(i);place(i,j,'end');changed(true);toast('Jednačina je obrisana.','Vrati',()=>travel(-1))})}else if(drzi&&brisiTaster.t){clearTimeout(brisiTaster.t);brisiTaster.t=setTimeout(()=>brisiTaster.t=0,1500)}press('Backspace',drzi)}
 function drawPad(){
   $('tabs').replaceChildren(...['123','abc',...Object.keys(GROUPS)].map(t=>{const b=hold(el('button',{textContent:t}),()=>{tab=t;drawPad();mf.focus()});b.setAttribute('role','tab');b.setAttribute('aria-selected',t===tab);return b}));if(touch)$('tabs').append(...[['Formule','fx'],['Diktiraj','mic']].map(([t,i])=>hold(el('button',{textContent:t}),()=>$(i).click())));
   const K=$('keys');K.className=tab==='abc'?'abc':tab==='123'?'num':'';
@@ -864,10 +930,10 @@ function drawPad(){
   else K.replaceChildren(...GROUPS[tab].map(([id])=>{const s=BYID[id],k=keyOf(s),b=hold(el('button',{title:s.name+(k?' (prečica '+k+')':''),className:PRIMER[s.id]?'pr':s.face.length>4?'sm':''},PRIMER[s.id]?mk(PRIMER[s.id]):s.face),()=>symbol(s));b.setAttribute('aria-label',s.name);ime(b,s.name);if(k&&!touch)b.append(el('kbd',{textContent:k}));return b}),
     ...(tab==='Matrice'?[['+ red','addRowAfter'],['+ kol.','addColumnAfter'],['− red','removeRow'],['− kol.','removeColumn']].map(([t,c])=>hold(el('button',{textContent:t,className:'sm'}),()=>{mf.executeCommand(c);mf.focus();fire()})).concat(hold(el('button',{textContent:'m×n',className:'sm',title:'Matrica po izboru'}),matrica)):[]));
   $('pad').classList.toggle('tel',telTast());$('pad').classList.toggle('vod',vodor());padV=innerWidth+'x'+(vodor()?1:0);
-  if(telTast()){const n=K.children.length,abc=tab==='abc',kol=abc?10:vodor()?Math.max(15,Math.ceil((n+2)/2)):n>27?8:7,b=taster(el('button',{textContent:'⌫',title:'Obriši'}),()=>press('Backspace'),[],true),dva=abc||vodor(),red=Math.ceil((n+(dva?2:1))/kol);
+  if(telTast()){const n=K.children.length,abc=tab==='abc',kol=abc?10:vodor()?Math.max(15,Math.ceil((n+2)/2)):n>27?8:7,b=taster(el('button',{textContent:'⌫',title:'Obriši'}),d=>brisiTaster(d),[],true),dva=abc||vodor(),red=Math.ceil((n+(dva?2:1))/kol);
     b.setAttribute('aria-label','Obriši');b.dataset.k='⌫';b.style.gridArea=red+'/'+(dva?kol-1+'/auto/'+(kol+1):kol);K.style.gridTemplateColumns='repeat('+kol+',minmax(0,1fr))';K.append(b);requestAnimationFrame(()=>document.activeElement===mf&&mf?.scrollIntoView({block:'nearest'}))}else K.style.gridTemplateColumns=''
 }
-[['½ ⇄ 0,5','Promeni prikaz razlomka',cycleFrac],['←','Levo',()=>{buf='';exp=null;typedFrac=null;mf.position<=0&&mf.selectionIsCollapsed?step(...idx(mf),-1):mf.executeCommand('moveToPreviousChar')}],['→','Desno',()=>{buf='';exp=null;typedFrac=null;mf.position>=mf.lastOffset?step(...idx(mf),1):mf.executeCommand('moveToNextChar')}],['Tekst','Nastavi tekst iza jednačine',()=>mf.value?step(...idx(mf),1):dropMath(...idx(mf))],['⌫','Obriši',()=>press('Backspace')],['↵','Nova jednačina ispod',()=>press('Enter')],['Prepiši','Prepiši ovu jednačinu u red ispod (Ctrl+D)',prepisi]]
+[['½ ⇄ 0,5','Promeni prikaz razlomka',cycleFrac],['←','Levo',()=>{buf='';exp=null;typedFrac=null;mf.position<=0&&mf.selectionIsCollapsed?step(...idx(mf),-1):mf.executeCommand('moveToPreviousChar')}],['→','Desno',()=>{buf='';exp=null;typedFrac=null;mf.position>=mf.lastOffset?step(...idx(mf),1):mf.executeCommand('moveToNextChar')}],['Tekst','Nastavi tekst iza jednačine',()=>mf.value?step(...idx(mf),1):dropMath(...idx(mf))],['⌫','Obriši',d=>brisiTaster(d)],['↵','Nova jednačina ispod',()=>press('Enter')],['Prepiši','Prepiši ovu jednačinu u red ispod (Ctrl+D)',prepisi]]
  .concat(touch?[['Reši','Reši ovu jednačinu',()=>otvoriResi()]]:[]).forEach(([t,l,f])=>{const b=taster(el('button',{textContent:t,title:l}),f,[],/^[←→⌫]$/.test(t));b.setAttribute('aria-label',l);b.dataset.k=t;$('acts').append(b)});
 if(touch)$('acts').replaceChildren(...['Tekst','←','→','Reši','↵','⌫'].map(k=>[...$('acts').children].find(b=>b.dataset.k===k)));
 
@@ -1411,6 +1477,7 @@ $('vl').onclick=()=>{setConf({pismo:conf().pismo==='cir'?'lat':'cir'});drawVoice
 $('vt').oninput=()=>{clearTimeout(ct);if(micOn)stopMic();vbase=$('vt').value;preview()};$('vt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();applyVoice()}if(e.key==='Escape')closeVoice()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()});
 
+$('tb').addEventListener('mousedown',e=>e.preventDefault()); /* dugme u poruci ne uzima fokus jednačini */
 let tt;function toast(m,label,f){clearTimeout(tt);$('tm').textContent=m;$('tb').textContent=label||'U redu';$('tb').onclick=()=>{$('toast').hidden=true;f?.()};$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,6500)}
 
 function demo(){
@@ -1433,7 +1500,11 @@ function demo(){
 $('q').oninput=drawList;$('gear').onclick=settings;$('tools').onclick=tools;$('dx').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('nova').onclick=novaB;$('spis').onclick=()=>fioka(true);$('zas').onclick=()=>{fioka(false);$('spis').focus()};$('app').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('app').classList.contains('lista')){e.preventDefault();fioka(false);$('spis').focus()}});$('dom').onclick=()=>{fioka(false);close();drawList()};$('papb').onclick=()=>modal('Papir',papirBox());$('kolo').onclick=()=>otvoriKolo();$('back').onclick=()=>{$('app').dataset.view='list';drawList()};
-$('undo').onclick=()=>travel(-1);$('redo').onclick=()=>travel(1);
+/* ↶ i ↷: dodir je jedan znak, a dok se drži, vraća redom i sve brže */
+for(const[id,d]of[['undo',-1],['redo',1]]){const b=$(id);let t,drz=false,n=0;const stani=()=>{clearTimeout(t);t=0},idi=()=>{let ok=true;for(let q=n++>25?3:1;q&&ok;q--)ok=travel(d);t=ok?setTimeout(idi,n>8?45:90):0};
+  b.style.touchAction='none';b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>{if(e.button)return;stani();drz=false;n=0;t=setTimeout(()=>{drz=true;navigator.vibrate?.(8);idi()},380)});for(const v of['pointerup','pointercancel','pointerleave'])b.addEventListener(v,stani);
+  b.onclick=()=>{if(drz){drz=false;return}travel(d)}}
 $('fx').onclick=formulaBox;
 const vratiSe=()=>{const p=last,i=R0?.i;zatvoriResi();if(!$('sheet').contains(document.activeElement)){if(p&&N.lines[p[0]]&&p[1]<N.lines[p[0]].s.length)naKraj(...p);else if(i>=0)naKraj(i,N.lines[i].s.length-1)}};
 $('solve').onclick=()=>$('res').hidden?otvoriResi():vratiSe();$('resx').onclick=vratiSe;
