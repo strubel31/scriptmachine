@@ -136,6 +136,18 @@ const Py = (() => {
     return [`Python je prijavio grešku: ${g.p || g.tip}.`, ''];
   }
 
+  /* ---------- Običan zapis → kod ---------- */
+  const cistR = t => t.replace(/[„“”‟″]/g, '"').replace(/[‘’‚‛′]/g, "'").replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/\u200b/g, '').trimEnd();
+  /* telefon sam stavi veliko slovo na početak reda: „Print“, „For“ */
+  function malo(t, imena) { const m = t.match(/^(\s*)([A-ZČĆŠĐŽ][\p{L}\p{N}_]*)/u); if (!m || REČI.has(m[2])) return t; const w = m[2][0].toLowerCase() + m[2].slice(1); return REČI.has(w) || UGR.has(w) || imena?.has(w) && !imena.has(m[2]) ? m[1] + w + t.slice(m[0].length) : t }
+  const LICI = [/^(from\s+[\w.]+\s+import\b|import\s+\w+(\s*,\s*\w+|\s+as\s+\w+)*$|def\s+[\p{L}_]\w*\s*\(|class\s+\w+.*:|(for|while|if|elif|with|except)\b.*:|for\s+\w+(\s*,\s*\w+)*\s+in\s|(else|try|finally|except)\s*:|return\b|(pass|break|continue)$|global\s+\w+$|del\s+\w|assert\s|raise\s)/u, /^[\p{L}_][\p{L}\p{N}_.]*\s*\(.*[)\[({,]\s*(#.*)?$/u, /^print\s*\(/, /^[\p{L}_][\p{L}\p{N}_.]*(\[[^\]]*\])*(\s*,\s*[\p{L}_][\p{L}\p{N}_.]*(\[[^\]]*\])*)*\s*([-+*/%]|\/\/|\*\*)?=(?!=)\s*\S/u, /^[\])}]+[,)]*$/, /^@\w+/, /^#!|^>>> /];
+  const lici = t => { const c = malo(cistR(t)).trim(); return !!c && LICI.some(r => r.test(c)) };
+  function izTeksta(R) {
+    let L = R.map(t => cistR(t).replace(/^>>> |^\.\.\. /, '')); const imena = new Set(L.flatMap(t => [...t.matchAll(/(?<=\S.*)[\p{L}_][\p{L}\p{N}_]*/gu)].map(m => m[0]))); L = L.map(t => malo(t, imena)); let sam = false;
+    if (!L.some(t => /^\s+\S/.test(t)) && L.some((t, i) => /:\s*(#.*)?$/.test(t) && L[i + 1]?.trim())) { // uvlačenje nije ukucano: svaki red iza „:“ ide u blok, do praznog reda ili novog def
+      let S = []; L = L.map((t, i) => { if (!t.trim()) { S = []; return '' } if (/^return\b/.test(t) && /^def\b/.test(S[0] || '') && !/:\s*$/.test(L[i - 1]) && !L[i + 1]?.trim()) S = [S[0]]; if (/^(def|class)\b/.test(t)) S = []; if (/^(elif|else|except|finally)\b/.test(t)) { const od = /^(elif|else)/.test(t) ? /^(if|elif|for|while)\b/ : /^(try|except)\b/; while (S.length && !od.test(S.at(-1))) S.pop(); S.pop() } const n = S.length; if (/:\s*(#.*)?$/.test(t)) S.push(t); else if (/^(return|break|continue|raise)\b/.test(t)) S.pop(); if (n) sam = true; return '    '.repeat(n) + t }) }
+    return { k: L.join('\n').replace(/^\n+|\s+$/g, ''), sam } }
+
   /* ---------- Pokretanje: jedan radnik, jedan po jedan kod ---------- */
   let W = null, posao = null, spreman = false, cekaSprem = [];
   function radnik() {
@@ -164,6 +176,6 @@ const Py = (() => {
     ['Funkcija', 'def funkcija(a, b):\n    return a + b'],
     ['Broj sa tastature', 'n = int(input("Unesi broj: "))'],
   ];
-  return { oboji, beg, noviRed, znak, uvuci, brisi, objasni, imenuje, pokreni, ugasi, spremi, ispravno, cist, ŠABLONI, get spreman() { return spreman }, get radi() { return !!posao } };
+  return { oboji, beg, lici, izTeksta, noviRed, znak, uvuci, brisi, objasni, imenuje, pokreni, ugasi, spremi, ispravno, cist, ŠABLONI, get spreman() { return spreman }, get radi() { return !!posao } };
 })();
 if (typeof module !== 'undefined') module.exports = Py;

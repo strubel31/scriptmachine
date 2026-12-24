@@ -13,7 +13,7 @@ for ime, stil, uzorak, naziv in (('literata', 'opsz.css', '*-opsz-normal.woff2',
     css += (font / stil).read_text().replace(naziv + ' Variable', naziv).replace('./files/', 'fonts/')
 (out / 'lib/pismo.css').write_text(css)
 (here / 'racun.js').write_text(''.join(f.read_text() for f in sorted((here / 'racun').glob('[0-9]*.js'))))  # računanje je pisano u delovima
-for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'kopija.js', 'gemini.js', 'python.js', 'python-radnik.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
+for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'kopija.js', 'gemini.js', 'python.js', 'crtez.js', 'python-radnik.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
 for f in (here / 'ikone').iterdir(): shutil.copyfile(f, out / f.name)
 h = (here / 'index.html').read_text()
 def rep(a, b):
