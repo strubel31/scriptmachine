@@ -442,8 +442,8 @@ async function connect(){
 /* Svaki predmet ima svoju boju i svoju krivu: anvelopa tangenti, prigušene oscilacije, izlazne karakteristike, brojač, stablo, blokovi koda. */
 const BOJE={'Matematika':'#ff7f7a','Fizika':'#6db6ff','Osnovi elektronike':'#6fdc90','Osnovi računarske tehnike':'#ffac5e','Algoritmi i strukture':'#ffffff','Programiranje':'#c39bff'};
 const hes=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),boja=s=>conf().boje?.[s]||BOJE[s]||['#5fd3d1','#f29bc4','#e3d36c'][hes(s)%3];
-/* mali znak u spisku: integral, atom, dioda, logičko I kolo, stablo, kod; nov predmet dobija svoje početno slovo */
-const ZNACI={'Matematika':'<path d="M16.5 5.2c-2.3-1.5-4 0-4.4 2.9l-1.2 7.8c-.4 2.9-2.1 4.4-4.4 2.9"/>',
+/* mali znak u spisku: koren iz x, atom, dioda, logičko I kolo, stablo, kod; nov predmet dobija svoje početno slovo */
+const ZNACI={'Matematika':'<path d="M2.5 13.2 4.6 12 8 19 11.2 5h10.3M13.3 10.6l5.6 7M18.9 10.6l-5.6 7"/>',
 'Fizika':'<ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(-35 12 12)"/><circle class="pun" cx="12" cy="12" r="1.5"/>',
 'Osnovi elektronike':'<path d="M2.5 12H8M16 12h5.5M8 6.8v10.4l8-5.2zM16 6.8v10.4"/>',
 'Osnovi računarske tehnike':'<path d="M7.5 6H12a6 6 0 0 1 0 12H7.5zM3 9.3h4.5M3 14.7h4.5M18 12h3.5"/>',
