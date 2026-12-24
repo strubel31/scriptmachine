@@ -4,6 +4,10 @@
   const REL = { '=': '=', '<': '<', '>': '>', '\\lt': '<', '\\gt': '>', '\\le': '≤', '\\leq': '≤', '\\leqslant': '≤', '\\ge': '≥', '\\geq': '≥', '\\geqslant': '≥', '\\ne': '≠', '\\neq': '≠', '\\approx': '≈', '\\Rightarrow': '⇒', '\\implies': '⇒', '\\Leftrightarrow': '⇔', '\\iff': '⇔' };
   const RT = { '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', '≠': '\\ne ', '=': '=', '≈': '\\approx ' };
   function znaci(s) {
+    /* \left| i \right| znaju koja je crta otvorena, pa |2|x|−1| ne može da se pročita pogrešno */
+    if (/\\left\s*\|/.test(s) && s.split(/\\left\s*\|/).length === s.split(/\\right\s*\|/).length) s = s.replace(/\\left\s*\|/g, '\u0004').replace(/\\right\s*\|/g, '\u0005');
+    /* 1.000.000, 1.234,5 i 10 000: tačka i razmak između grupa od po tri cifre samo razdvajaju hiljade */
+    s = s.replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\.\d{3}){2,}|[1-9]\d{0,2}(?:\.\d{3})+(?=\{?,\}?\d))(?![\d.])/g, (m, p, b) => p + b.replace(/\./g, '')).replace(/(^|[^\d.,}])([1-9]\d{0,2}(?:(?:\\[,:; ]|~)\d{3})+)(?!\d)/g, (m, p, b) => p + b.replace(/\\[,:; ]|~/g, '')).replace(/(^|[^\d.}])\.(?=\d)/g, '$10.');
     s = s.replace(/\\(?:displaystyle|textstyle|limits|nolimits|left|right|[bB]igg?[lr]?|quad|qquad)(?![a-zA-Z])/g, ' ').replace(/(^|[^\\])((?:\\\\)*)\\[;,!: ]/g, '$1$2 ').replace(/(^|[^\\])((?:\\\\)*)\\[;,!: ]/g, '$1$2 ').replace(/~/g, ' ')
       .replace(/\\operatorname\*?\s*\{\s*\\(?:mathrm|text|mathit|rm)\s*\{([^{}]*)\}\s*\}/g, '\\operatorname{$1}')
       .replace(/\\(?:mathrm|operatorname|text|mathit|rm)\s*\{\s*([a-zA-Z]+)\s*\}/g, (m, w) => FJE[w] ? '\\' + w + ' ' : w === 'd' ? 'd' : w === 'e' ? 'e' : w === 'log' ? '\\log ' : w === 'det' ? '\\det ' : '\u0002' + w + '\u0003')
@@ -23,13 +27,13 @@
       i++; if (uzmi('}')) stani('Popuni prazno polje u jednačini.'); const sa = uAps; uAps = false; const x = zbirR(); uAps = sa; treba('}'); return x };
     const sirov = () => { treba('{'); const p = i; let d = 1; while (d) { if (pk() === undefined) stani('Jednačina nije cela.'); if (pk() === '{') d++; if (pk() === '}') d--; i++ } return T.slice(p, i - 1) };
     const slovo = () => { const o = T[i++]; { let k = i; while (/^('|\\prime)$/.test(T[k] || '')) k++; const d = T[k + 1]; if (/^[a-zA-Z]$/.test(o) && o !== 'e' && T[k] === '(' && (T[k + 2] === ')' && d !== o && (/^[a-zA-Z]$/.test(d) || /^[fghF]$/.test(o) && /^\d/.test(d)) || o === 'f')) stani('Ne znam šta je ' + o + '(' + (T[k + 2] === ')' ? d : 'x') + '). Napiši iznad ' + o + '(x)=…, pa ću to koristiti.') } let v = o; if (o[0] === '\u0002') { v = '\\mathrm{' + o.slice(1, -1) + '}'; if (o.length > 3 && (pk() === '(' || pk() === '{')) stani('Ne poznajem funkciju „' + o.slice(1, -1) + '“.') } if (pk() === '_') { i++; const s = pk() === '{' ? sirov().join('') : T[i++]; if (s === undefined) stani('Jednačina nije cela.'); v += '_{' + s + '}' } return { t: 'v', v } };
-    const pocF = () => { const o = pk(); return o !== undefined && !dif() && (/^\d/.test(o) || jeSl(o) || o in zatv || o === '{' || o === '|' && !uAps || /^\\begin/.test(o) || o[0] === '\\' && (!!FJE[o.slice(1)] || /^\\(frac|sqrt|pi|log|int|sum|lim|det|infty|boxed|exp|binom|overline|cancel)$/.test(o))) };
+    const pocF = () => { const o = pk(); return o !== undefined && !dif() && (/^\d/.test(o) || jeSl(o) || o in zatv || o === '{' || o === '|' && !uAps || o === '\u0004' || /^\\begin/.test(o) || o[0] === '\\' && (!!FJE[o.slice(1)] || /^\\(frac|sqrt|pi|log|lg|int|sum|lim|det|infty|boxed|exp|binom|overline|cancel)$/.test(o))) };
 
     function osnova() {
       const o = pk(); if (o === undefined) stani('Jednačina nije cela.');
       if (/^\d/.test(o)) { i++; const [a, b] = o.split(/[.,]/); return b === undefined ? { t: 'n', v: N(a) } : { t: 'n', v: N(a + b, 10n ** BigInt(b.length)), dec: o.replace('.', ',') } }
       if (o in zatv) { i++; const sa = uAps; uAps = false; const x = zbirR(); uAps = sa; if (!uzmi(zatv[o])) stani('Nedostaje zatvorena zagrada.'); return { t: 'z', x } }
-      if (o === '|') { i++; const sa = uAps; uAps = true; const x = zbirR(); uAps = sa; treba('|'); if (imaTip(x, 'mat') && (() => { try { return M(x).t === 'm' } catch (e) { if (e instanceof Greska) return true; throw e } })()) return { t: 'det', x }; return { t: 'f', f: 'abs', x } }
+      if (o === '|' || o === '\u0004') { i++; const sa = uAps; uAps = o === '|'; const x = zbirR(); uAps = sa; if (!uzmi(o === '|' ? '|' : '\u0005')) stani('Nedostaje „|“.'); if (imaTip(x, 'mat') && (() => { try { return M(x).t === 'm' } catch (e) { if (e instanceof Greska) return true; throw e } })()) return { t: 'det', x }; return { t: 'f', f: 'abs', x } }
       if (o === '{') return blok();
       const mf_ = /^\u0002(rang|rank|rg|tr|trag)\u0003$/i.exec(o); if (mf_) { i++; return { t: 'mf', f: /^t/i.test(mf_[1]) ? 'tr' : 'rang', x: faktor() } }
       if (jeSl(o)) return slovo(); const w = o.slice(1);
@@ -40,9 +44,9 @@
       if (/^[lc]?dots[bcm]?$/.test(w)) { i++; return { t: 'tac' } }
       if (w === 'boxed') { i++; return blok() } if (w === 'overline') stani('Nadvučeni izraz ne umem da računam.'); if (w === 'cancel') stani('Precrtani deo ne umem da računam.');
       if (w === 'exp') { i++; return { t: '^', b: { t: 'v', v: 'e' }, e: argF() } }
-      if (w === 'log' || FJE[w]) { i++; let f = FJE[w], st = null, os = null; for (;;) { if (pk() === '^' && !st) { i++; st = stepB() } else if (w === 'log' && pk() === '_' && !os) { i++; os = blok() } else break }
+      if (w === 'log' || w === 'lg' || FJE[w]) { i++; let f = FJE[w], st = null, os = null; for (;;) { if (pk() === '^' && !st) { i++; st = stepB() } else if (w === 'log' && pk() === '_' && !os) { i++; os = blok() } else break }
         if (st && st.t === 'neg' && st.x.t === 'n' && je1(st.x.v)) { if (!/^(sin|cos|tg|ctg)$/.test(f || '')) stani('Ne umem da pročitam inverznu funkciju.'); f = 'a' + f; st = null }
-        const x = argF(), r = w === 'log' ? { t: 'log', b: os || { t: 'n', v: N(10) }, x } : { t: 'f', f, x }; return st ? { t: '^', b: r, e: st } : r }
+        const x = argF(), r = w === 'log' || w === 'lg' ? { t: 'log', b: os || { t: 'n', v: N(10) }, x } : { t: 'f', f, x }; return st ? { t: '^', b: r, e: st } : r }
       if (w === 'int') return integralR(); if (w === 'sum') return sumaR(); if (w === 'lim') return limesR(); if (w === 'det') { i++; return { t: 'det', x: faktor() } }
       const Mb = /^\\begin\s*\{(\w+)\*?\}/.exec(o); if (Mb) return matricaR(Mb[1]);
       if (w === 'pm' || w === 'mp') stani('Znak ± ne umem da računam. Napiši posebno sa + i sa −.');
@@ -59,9 +63,11 @@
     function integralR() {
       i++; let a = null, b = null; while (pk() === '_' || pk() === '^') { const g = T[i++], x = stepB(); if (g === '_') a = x; else b = x } if (!a !== !b) stani('Integral ima samo jednu granicu.');
       dub++; const sd = difer; difer = null; const f = dif() ? { t: 'n', v: J } : zbirR(); let x = difer; if (dif()) { i++; if (x) stani('Integral ima dva diferencijala.'); x = slovo().v } dub--; difer = sd; if (!x) stani('U integralu nedostaje dx na kraju.'); return { t: 'int', f, x, a, b } }
-    function sumaR() { i++; let a = null, b = null, v = null; while (pk() === '_' || pk() === '^') { const g = T[i++]; if (g === '^') b = stepB(); else { const u = pk() === '{' ? sirov() : [T[i++]]; if (u.indexOf('=') !== 1 || !/^[a-zA-Z]$/.test(u[0])) stani('Ispod sume napiši odakle kreće, na primer k=1.'); v = u[0]; a = citaj(u.slice(2)) } } if (!v || !b) stani('Sumi nedostaju granice.'); return { t: 'sum', v, a, b, f: proizR() } }
+    /* lim √(n+1) − √n bez zagrada: dok se promenljiva pojavljuje u sabircima, i oni su pod limesom, odnosno sumom */
+    function teloR(v) { const L = [proizR()]; for (;;) { if (pk() !== '+' && pk() !== '-') break; const p = i, H = [], du = dub; let kr = -1; try { while (pk() === '+' || pk() === '-') { const m = T[i++] === '-', x = proizR(); H.push(m ? { t: 'neg', x } : x); if (slovaS(x).includes(v)) kr = H.length } } catch (e) { if (!(e instanceof Greska)) throw e; H.length = 0; kr = -1 } i = p; dub = du; if (kr < 1) break; for (let k = 0; k < kr; k++) { const m = T[i++] === '-', x = proizR(); L.push(m ? { t: 'neg', x } : x) } break } return L.length === 1 ? L[0] : { t: '+', a: L } }
+    function sumaR() { i++; let a = null, b = null, v = null; while (pk() === '_' || pk() === '^') { const g = T[i++]; if (g === '^') b = stepB(); else { const u = pk() === '{' ? sirov() : [T[i++]]; if (u.indexOf('=') !== 1 || !/^[a-zA-Z]$/.test(u[0])) stani('Ispod sume napiši odakle kreće, na primer k=1.'); v = u[0]; a = citaj(u.slice(2)) } } if (!v || !b) stani('Sumi nedostaju granice.'); return { t: 'sum', v, a, b, f: teloR(v) } }
     function limesR() { i++; if (!uzmi('_') || pk() !== '{') stani('Ispod limesa napiši čemu x teži.'); const u = sirov(), e = u.findIndex(q => q === '\\to' || q === '\\rightarrow'); if (e < 1) stani('Ispod limesa napiši čemu x teži.'); const xv = citaj(u.slice(0, e)); if (xv.t !== 'v') stani('Ispod limesa napiši čemu x teži.');
-      let r = u.slice(e + 1), str = 0; const L = r.length; if (r[L - 2] === '^' && /^[+-]$/.test(r[L - 1])) { str = r[L - 1] === '+' ? 1 : -1; r = r.slice(0, -2) } else if (r[L - 4] === '^' && r[L - 3] === '{' && /^[+-]$/.test(r[L - 2])) { str = r[L - 2] === '+' ? 1 : -1; r = r.slice(0, -4) } if (r[0] === '+') r = r.slice(1); return { t: 'lim', x: xv.v, a: citaj(r), str, f: proizR() } }
+      let r = u.slice(e + 1), str = 0; const L = r.length; if (r[L - 2] === '^' && /^[+-]$/.test(r[L - 1])) { str = r[L - 1] === '+' ? 1 : -1; r = r.slice(0, -2) } else if (r[L - 4] === '^' && r[L - 3] === '{' && /^[+-]$/.test(r[L - 2])) { str = r[L - 2] === '+' ? 1 : -1; r = r.slice(0, -4) } if (r[0] === '+') r = r.slice(1); return { t: 'lim', x: xv.v, a: citaj(r), str, f: teloR(xv.v) } }
     function matricaR(ime) {
       if (ime === 'cases') stani('Sistem mora da stoji sam u jednačini.'); if (!/matrix$|^array$/.test(ime)) stani('Ne umem da pročitam taj zapis.'); i++; const R = [[[]]]; let d = 0; if (ime === 'array' && pk() === '{') sirov();
       for (;;) { const q = T[i++]; if (q === undefined) stani('Matrica nije cela.'); if (/^\\begin/.test(q)) d++; if (/^\\end/.test(q) && !d--) break; if (!d && q === '&') R.at(-1).push([]); else if (!d && (q === '\\\\' || q === '\\cr')) R.push([[]]); else R.at(-1).at(-1).push(q) }
@@ -70,12 +76,15 @@
     const stepB = () => { if (pk() === '-' || pk() === '+') stani('Jednačina nije cela.'); return blok() };
     /* sin(x)² čitamo kao (sin x)²; kvadrat ugla se piše sin(x²) */
     /* sin 2x → sin(2x), ali sin x cos x → sin x · cos x, i sin(x)·y → sin(x)·y */
-    function argF() { if (pk() === '(' || pk() === '|' || pk() === '[' || pk() === '{') { let x = osnova(); if (pk() === '^' && (pk(1) === '\\circ' || pk(2) === '\\circ')) x = stepR(x); return x.t === 'z' ? x.x : x } const L = [faktor()]; while (pocF() && !FJE[pk().slice(1)] && !/^\\(log|int|sum|lim|begin|det|exp)/.test(pk()) && pk() !== '(' && pk() !== '|' && pk() !== '[') L.push(faktor()); return L.length === 1 ? L[0] : { t: '*', a: L } }
+    /* sin x eˣ, ln x · x² i sin 2x √x: kad se ista promenljiva pojavi ponovo, to je već sledeći činilac */
+    const uNizu = a => new Set(a.filter(o => /^[a-zA-Z]$/.test(o) && o !== 'd'));
+    function noviC(L) { const sl = new Set(L.flatMap(slovaS)); if (!sl.size) return false; const p = i; let n; try { faktor(); n = uNizu(T.slice(p, i)) } catch (e) { if (!(e instanceof Greska)) throw e; n = new Set() } i = p; return T[p] === 'e' && T[p + 1] === '^' || [...sl].some(v => n.has(v)) }
+    function argF() { if (pk() === '(' || pk() === '|' || pk() === '\u0004' || pk() === '[' || pk() === '{') { let x = osnova(); if (pk() === '^' && (pk(1) === '\\circ' || pk(2) === '\\circ')) x = stepR(x); return x.t === 'z' ? x.x : x } const L = [faktor()]; while (pocF() && !FJE[pk().slice(1)] && !/^\\(log|lg|int|sum|lim|begin|det|exp)/.test(pk()) && pk() !== '(' && pk() !== '|' && pk() !== '\u0004' && pk() !== '[' && !noviC(L)) L.push(faktor()); return L.length === 1 ? L[0] : { t: '*', a: L } }
     function stepR(x) {
       for (;;) { if (pk() === '^') { i++; const v = pk() === '{' ? T[i + 2] === '}' ? pk(1) : '' : pk();
           if (v === '\\circ' || v === 'T' && x.t !== 'n' && (x.t === 'mat' || x.t === 'z' || x.t === 'v' && /^[A-Z]$/.test(x.v)) || v === '\\top') { i += pk() === '{' ? 3 : 1; x = { t: v === '\\circ' ? 'step' : 'T', x }; continue }
           if (pk() === '\\prime' || pk() === '{' && pk(1) === '\\prime') { const n = pk() === '{' ? sirov().length : (i++, 1); x = izvodP(x, n); continue }
-          x = { t: '^', b: x, e: stepB() } }
+          const e = stepB(); if (pk() === '_' && x.t === 'v' && !/_/.test(x.v)) { i++; x = { t: 'v', v: x.v + '_{' + (pk() === '{' ? sirov().join('') : T[i++]) + '}' } } x = { t: '^', b: x, e } }
         else if (pk() === '!') { i++; x = { t: 'f', f: 'fakt', x } } else if (pk() === "'") { let n = 0; while (uzmi("'")) n++; x = izvodP(x, n) } else if (pk() === '\\%') { i++; x = { t: '/', a: x, b: { t: 'n', v: N(100) } } } else return x } }
     const izvodP = (x, n) => x.t === 'v' ? stani('Za izvod upiši celu funkciju u zagradi, na primer (x²+1)′.') : { t: 'D', x: null, n, f: x };
     function faktor() { if (pk() === '-') { i++; return { t: 'neg', x: faktor() } } if (pk() === '+') { i++; return faktor() } return stepR(osnova()) }
