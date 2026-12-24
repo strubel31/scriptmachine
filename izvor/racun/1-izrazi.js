@@ -141,6 +141,8 @@ const Racun = (() => {
     const rang = q => q.t === '^' && jeN(q.b) ? 1 : q.t === 'v' ? (q.v === 'π' ? 2 : q.v === 'e' ? 2.5 : 3) : q.t === '^' && q.b.t === 'v' ? (jeN(q.e) && q.e.d === 1n ? 3 : 4) : q.t === '+' ? 5 : 6;
     const niz = (n, L, cel) => { const S = L.slice().sort((x, y) => rang(x) - rang(y) || (rang(x) === 5 ? velicina(x) - velicina(y) : 0) || po(x, y)); let s = n === 1n && S.length ? '' : String(n), pre = null; const sam = S.length === 1 && !s && !(mi && cel);
       for (const q of S) { const t = q.t === '+' && !sam ? zag(tex(q)) : tex(q); s += s && (/^\d/.test(t) || /\d$/.test(s) && /^\\frac/.test(t) || pre?.t === 'f' || pre?.t === '^' && pre.b.t === 'f') ? '\\cdot ' + t : (/\\[a-zA-Z]+$/.test(s) && /^[a-zA-Z]/.test(t) ? ' ' : '') + t; pre = q } return s };
+    /* −(v₀ − v)/a pišemo kao (v − v₀)/a */
+    if (mi && (k.n === 1n) && g.length === 1 && g[0].t === '+' && (d.length || k.d !== 1n)) { const m = minus(g[0]), z = m.t === '+' && g[0].a.some(vodeciMinus) ? tex(m) : '-'; if (z[0] !== '-') return '\\frac{' + z + '}{' + (d.length ? niz(k.d, d) : k.d) + '}' }
     if (!d.length && k.d === 1n) return mi + niz(k.n, g, 1); if (!d.length) return mi + '\\frac{' + niz(k.n, g) + '}{' + k.d + '}';
     return mi + '\\frac{' + niz(k.n, g) + '}{' + niz(k.d, d) + '}' }
   const dec = (v, m = 6) => { if (!isFinite(v)) return '?'; const a = Math.abs(v); const s = a && (a < 1e-4 || a >= 1e9) ? v.toExponential(4).replace(/\.?0+e/, 'e').replace(/e\+?(-?\d+)/, '\\cdot 10^{$1}') : String(+v.toFixed(a < 1 ? m + 2 : a > 1e4 ? 3 : m)); return s.replace('.', '{,}') };

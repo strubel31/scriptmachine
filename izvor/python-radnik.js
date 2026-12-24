@@ -3,7 +3,7 @@
 const PY = new URL('py/', self.location.href).href;
 const DELOVI = [['pyodide.asm.wasm', 'application/wasm', 9597892], ['python_stdlib.zip', 'application/zip', 2545550], ['pyodide-lock.json', 'application/json', 119077]];
 const POKRETAC = `
-import sys, builtins, os, json, types, traceback, shutil
+import sys, builtins, os, io, json, types, traceback, shutil
 _JS = None
 class _Ceka(BaseException): pass
 class _Previse(BaseException): pass
@@ -25,6 +25,7 @@ class _Izlaz:
         for t in L: s.write(t)
 
 def _kratko(v, n=70):
+    if isinstance(v, io.IOBase): return 'zatvoren fajl' if v.closed else 'otvoren fajl'
     try: r = repr(v)
     except BaseException: r = '<' + type(v).__name__ + '>'
     return r if len(r) <= n else r[:n - 1] + '…'
@@ -96,7 +97,7 @@ def _pokreni(posao):
                 if n == '<kod>' or n.startswith('<iznad'): g['gde'].append([n, tb.tb_lineno, tb.tb_frame.f_code.co_name]); okvir = tb.tb_frame
                 tb = tb.tb_next
             g['gde'] = g['gde'][-6:]
-            if okvir: g['v'] = _vidi(okvir.f_locals)[-8:]
+            if okvir: g['v'] = _vidi({k: v for k, v in okvir.f_locals.items() if not isinstance(v, io.IOBase)})[-8:]
             if isinstance(e, KeyError) and okvir:
                 for k, v in list(okvir.f_locals.items()):
                     if isinstance(v, dict) and not k.startswith('__') and e.args and e.args[0] not in v: g['kljucevi'] = [k, _kratko(list(v), 90)]; break

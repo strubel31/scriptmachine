@@ -1072,7 +1072,7 @@ function otvoriResi(gde,id,x){
   if(!N)return;const m=gde||nadjiJ();if(!m)return toast('Prvo napiši jednačinu, pa pritisni Reši.');if(innerWidth<=760)document.activeElement?.blur?.();closeVoice();
   const[i,t0]=m,t=saMat(t0,i),V=Racun.vrsta(t);let A=V.greska?[]:V.A.map(a=>({...a,t}));
   /* susedne jednačine sa više nepoznatih čine sistem */
-  if(V.v==='jednacina'){const[a,b]=blok(i),J=N.lines.slice(a,b+1).map((l,k)=>saMat(redTex(l),a+k)),W=J.map(q=>Racun.vrsta(q)),E=J.filter((q,k)=>W[k].v==='jednacina'),nep=new Set(W.filter(w=>w.v==='jednacina').flatMap(w=>w.sl));if(E.length>1&&E.length<=6&&nep.size>1&&nep.size<=E.length+1){const s='\\begin{cases}'+E.join('\\\\')+'\\end{cases}';if(!Racun.vrsta(s).greska)A.unshift({id:'gaus',ime:'Sistem sa '+E.length+' jednačine'.replace('jednačine',E.length>4?'jednačina':'jednačine'),t:s})}}
+  if(V.v==='jednacina'){const[a,b]=blok(i),J=N.lines.slice(a,b+1).map((l,k)=>saMat(redTex(l),a+k)),W=J.map(q=>Racun.vrsta(q)),E=J.filter((q,k)=>W[k].v==='jednacina'),nep=new Set(W.filter(w=>w.v==='jednacina').flatMap(w=>w.sl));if(E.length>1&&E.length<=6&&nep.size>1&&nep.size<=E.length+1){const s='\\begin{cases}'+E.join('\\\\')+'\\end{cases}';const q=Racun.vrsta(s);if(!q.greska)A.unshift(...q.A.map(a=>({...a,ime:q.A.length>1?a.ime:'Sistem sa '+E.length+(E.length>4?' jednačina':' jednačine'),t:s})))}}
   const LG=Logika.radnje(t0,ORT());if(LG)A=LG;
   if(!LG&&FIZ()){const q=Racun.jedinice.resi(t0,veliciniIznad(i));if(q)A.unshift({id:'jedinice',ime:'Izračunaj',t:t0,q})}
   R0={L:N.lines[i],i0:i,get i(){const k=N.lines.indexOf(this.L);return k<0?Math.min(this.i0,N.lines.length-1):k},tex:t0,puno:t,V,A,ak:Math.max(0,id?A.findIndex(a=>a.id===id&&(!x||a.x===x)):0),korak:0,prikaz:conf().prikaz||'rezultat',vid:'resi'};izracunaj();$('res').hidden=false;$('app').classList.add('sa-res');crtajResi();obelezi(i)}
@@ -1524,6 +1524,11 @@ function pokreniKod(id, o = {}) {
   });
 }
 function pyPojas(f, red, c) { const p = f.querySelector('.pyl'); if (!p) return; p.hidden = !red; p.className = 'pyl ' + (c || ''); if (red) p.style.top = 10 + (red - 1) * LH + 'px' }
+/* Pri prolasku kroz korake red koji je na redu ne sme da ostane ispod panela sa vrednostima. */
+function pyRedVidi(id) {
+  const f = pyFig(id), p = f?.querySelector('.pyl'), o = f?.querySelector('.pyo'), S = $('sheet'); if (!p || p.hidden) return;
+  for (let k = 0; k < 2; k++) { const r = p.getBoundingClientRect(), g = S.getBoundingClientRect().top + 8, d = o.getBoundingClientRect().top - 8; if (r.bottom > d) S.scrollTop += Math.min(r.bottom - d, r.top - g); else if (r.top < g) S.scrollTop -= g - r.top; else break }
+}
 function pyIzlaz(id, f = pyFig(id), y = N?.lines[pyRed(id)]?.y) {
   if (!f || !y) return; const s = PYS.get(id) || (y.i !== undefined ? { out: y.i, sac: true } : null), o = f.querySelector('.pyo'), p = f.querySelector('.pyp'); if (!o) return;
   p.textContent = s?.radi ? 'Zaustavi' : 'Pokreni'; f.classList.toggle('stara', !!s?.stara); pyPojas(f, 0);
@@ -1531,7 +1536,7 @@ function pyIzlaz(id, f = pyFig(id), y = N?.lines[pyRed(id)]?.y) {
   if (y.z) K.push(el('p', { className: 'pyn' }, 'Radi zajedno sa kodom iznad. ', pyDug('Odvoji', () => { const l = N.lines[pyRed(id)]; commit(); delete l.y.z; changed(true); pyIzlaz(id) }, 'lnk')));
   if (!s) return o.replaceChildren(...K);
   let isp = s.out; if (s.kor) {
-    const q = s.kor[s.ki], n = s.kor.length, idi = d => { s.ki = Math.max(0, Math.min(n - 1, d)); pyIzlaz(id) }, r = el('input', { type: 'range', min: 0, max: n - 1, value: s.ki, oninput: () => idi(+r.value) }); r.setAttribute('aria-label', 'Korak'); r.dataset.f = 'r';
+    const q = s.kor[s.ki], n = s.kor.length, idi = d => { s.ki = Math.max(0, Math.min(n - 1, d)); pyIzlaz(id); pyRedVidi(id) }, r = el('input', { type: 'range', min: 0, max: n - 1, value: s.ki, oninput: () => idi(+r.value) }); r.setAttribute('aria-label', 'Korak'); r.dataset.f = 'r';
     const a = pyDug('‹', () => idi(s.ki - 1), 'sec', 'Prethodni korak'), b = pyDug('›', () => idi(s.ki + 1), 'sec', 'Sledeći korak'); a.disabled = !s.ki; b.disabled = s.ki === n - 1; a.dataset.f = 'a'; b.dataset.f = 'b';
     K.push(el('div', { className: 'pyks' }, a, r, b), el('p', { className: 'pyn', textContent: q ? `Korak ${s.ki + 1} od ${n}. Sledeći na redu je red ${q[0]}.` : s.g ? 'Ovde se program zaustavio.' : s.ceka ? 'Ovde program čeka unos.' : 'Program je završen.' }));
     const v = (q || s.kor[n - 2])[1], pre = s.ki ? s.kor[s.ki - 1]?.[1] : null; if (q) { pyPojas(f, q[0]); isp = Array.from(s.out).slice(0, q[2]).join('') }
@@ -1752,7 +1757,7 @@ function delovi(t,nivo){const R=[];let d=0,p=0,m,z=/\\(?:left|begin)(?![a-zA-Z])
   rez(t.length);return R}
 const deo=t=>{const v=/^\s*(=|\\approx|\\Rightarrow|[+-])/.test(t),m=mk(v?'{}'+t:t);m.tex=t;if(v)m.className='m vz';return m};
 /* prvo posle zareza, pa ispred =, pa ispred + i −; deo koji ni tada ne staje dobija malo sitnija slova */
-function prelomi(B){for(const k of B.querySelectorAll('.kt,.zad')){const m=k.firstElementChild,W=k.clientWidth;if(!m?.tex||k.childElementCount>1||k.scrollWidth<=W+1)continue;k.classList.add('pl');const sir=n=>n.getBoundingClientRect().width;
+function prelomi(B){for(const k of B.querySelectorAll('.kt,.zad')){if(k.ceo){k.replaceChildren(k.ceo);k.classList.remove('pl');k.ceo.style.fontSize=''}const m=k.firstElementChild,W=k.clientWidth;if(!m?.tex||k.childElementCount>1||k.scrollWidth<=W+1)continue;k.ceo=m;k.classList.add('pl');const sir=n=>n.getBoundingClientRect().width;
   for(let v=0;v<3;v++)for(const n of[...k.children])if(sir(n)>W){const D=delovi(n.tex,v);if(D.length>1)n.replaceWith(...D.map(deo))}
   for(const n of k.children)if(sir(n)>W)n.style.fontSize=Math.max(.7,Math.floor(W/sir(n)*98)/100)+'em'}}
 /* Posle ubacivanja glasom sledeće diktiranje ide iza jednačine, dok korisnik sam ne pomeri kursor. */

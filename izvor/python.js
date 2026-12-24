@@ -125,12 +125,26 @@ const Py = (() => {
   function slicno(x, imena) { let n = '', d = 3; for (const i of imena || []) { if (i === x) continue; const e = i.toLowerCase() === x.toLowerCase() ? 0 : lev(x, i); if (e < d && e <= Math.max(1, x.length / 3)) { d = e; n = i } } return n }
   const imenaU = k => [...new Set([...k.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)].map(m => m[0]).filter(x => !REČI.has(x)))];
   const imenuje = (k, x) => new RegExp('(^|\\n)\\s*(?:(?:def|class)\\s+' + x + '\\b|(?:[\\w, ]*\\b)?' + x + '\\b[\\w, ]*=(?!=)|(?:from\\s+\\S+\\s+)?import\\b.*\\b' + x + '\\b)', 'u').test(k);
+  /* Greške čiji se pravi uzrok vidi tek iz samog reda i vrednosti u tom trenutku. */
+  function navodi(g, kod, red) {
+    const V = new Map((g.v || []).map(([i, v, t]) => [i, { v, t }])), T = i => V.get(i)?.t;
+    if (g.s && /^\s*else\s+if\b/.test(red)) return ['U Pythonu se ne piše else if, nego elif.', 'Napiši elif uslov: i poravnaj ga sa if.'];
+    if (g.s && /(^|[\w\])\s])(\+\+|--)\s*(#.*)?$/.test(red)) { const m = red.match(/([\p{L}_][\p{L}\p{N}_]*(?:\[[^\]]*\])?)\s*(\+\+|--)/u); return [`Python nema ${m?.[2] || '++'}.`, `Napiši ${m?.[1] || 'x'} ${m?.[2][0] || '+'}= 1.`] }
+    if (/^list index out of range/.test(g.p)) for (const m of red.matchAll(/([\p{L}_][\p{L}\p{N}_]*)\s*\[/gu)) { const w = V.get(m[1]); if (w?.t === 'list' && /^\[('(\\n)?')?\]$/.test(w.v)) return [/'/.test(w.v) ? `U listi ${m[1]} je samo prazan tekst, jer je red u fajlu prazan.` : `Lista ${m[1]} je prazna.`, /'/.test(w.v) ? 'Pre split() preskoči prazan red: if not red.strip(): continue.' : 'Ako red dolazi iz fajla, verovatno je prazan. Preskoči ga pre [ ].'] }
+    const kroz = red.match(/^\s*for\s+.+?,.+?\s+in\s+([\p{L}_][\p{L}\p{N}_]*)\s*:/u)?.[1];
+    if (kroz && /to unpack/.test(g.p) && T(kroz) === 'dict') return [`Prolaz kroz rečnik daje samo ključeve.`, `Za ključ i vrednost zajedno napiši ${kroz}.items().`];
+    const so = red.match(/\b(?:sorted|min|max)\(\s*([\p{L}_][\p{L}\p{N}_]*)\s*,.*\blambda\s+(\w+)\s*:.*\b\2\[/u) || kod.split('\n').map(r => r.match(/\b(?:sorted|min|max)\(\s*([\p{L}_][\p{L}\p{N}_]*)\s*,.*\blambda\s+(\w+)\s*:.*\b\2\[/u)).find(m => m && g.gde.some(q => kod.split('\n')[q[1] - 1]?.includes(m[0])));
+    if (so && /index out of range|not subscriptable/.test(g.p) && g.gde.at(-1)?.[2] === '<lambda>' && ['str', 'int', 'float'].includes(T(so[2])) && new RegExp('(^|\\W)' + so[1] + '\\s*(=\\s*(\\{|dict\\()|\\[[^\\]]+\\]\\s*=)').test(kod)) return [`Kroz rečnik se ovde prolazi samo po ključevima, pa ${so[2]} nije par.`, `Za sortiranje po vrednosti napiši sorted(${so[1]}.items(), key=lambda ${so[2]}: ${so[2]}[1]).`];
+    if (/^can only concatenate str \(not "(int|float)"\)/.test(g.p) && [...V.values()].some(w => (w.t === 'str' && /^'\s*-?\d+([.]\d+)?(\\n)?'$/.test(w.v)) || (w.t === 'list' && /'\s*-?\d+([.]\d+)?(\\n)?'/.test(w.v)))) return ['Ne može + između teksta i broja.', 'Ako treba sabrati, tekst prvo pretvori: int(...) ili float(...). Ono što dođe iz fajla i iz input() uvek je tekst. Ako treba spojiti, broj pretvori sa str(...).'];
+    if (/not supported between instances of '(str|int|float)' and '(str|int|float)'/.test(g.p)) return ['Ne mogu da se porede tekst i broj.', 'Tekst prvo pretvori: int(...) ili float(...). Ono što dođe iz fajla i iz input() uvek je tekst.'];
+    return null }
   function objasni(g, kod) {
     const red = kod.split('\n')[(g.gde.at(-1)?.[1] || 1) - 1] || '';
     if (g.tip === 'KeyError') return [`U rečniku nema ključa ${g.p}.`, (g.kljucevi ? `${g.kljucevi[0]} ima ključeve ${g.kljucevi[1]}. ` : '') + 'Ako ključ možda ne postoji, koristi recnik.get(ključ, 0).'];
     if (g.tip === 'AssertionError') return ['Uslov iza assert nije ispunjen.', g.p];
     if (g.tip === 'KeyboardInterrupt') return ['Zaustavljeno.', ''];
     const x = { imena: [...imenaU(kod).filter(i => imenuje(kod, i)), ...UGR, ...REČI] };
+    const n = navodi(g, kod, red); if (n) return n;
     for (const [r, f] of PRAV) { const m = g.p.match(r); if (m) return f(m, x) }
     if (g.s) { const w0 = red.match(/^\s*([a-z]+)\s*=(?!=)/)?.[1]; if (REČI.has(w0)) return [`${w0} je rezervisana reč Pythona i ne može da bude ime.`, 'Izaberi drugo ime.']; for (const [r, o] of KREC) if (r.test(red)) return o; return ['Python ne razume ovaj red.', 'Proveri zagrade, zareze i operatore, i da li su dve naredbe u istom redu.'] }
     return [`Python je prijavio grešku: ${g.p || g.tip}.`, ''];
