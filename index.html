@@ -536,7 +536,7 @@ function travel(d){commit();if(!N||hi+d<0||hi+d>=hist.length)return false;const 
   N.lines.splice(a,x-a,...B.L.slice(a,y).map(s=>JSON.parse(s)));touchDoc(N);
   if(sub||$('lines').children.length!==A.L.length)drawNote();else{if($('title').value!==N.title)$('title').value=N.title;const D=[...$('lines').children].slice(a,x),nov=N.lines.slice(a,y).map(drawLine),iza=$('lines').children[x]||null;for(const n of nov)$('lines').insertBefore(n,iza);D.forEach(n=>n.remove());marks()}
   const k=B.k,i=k&&N.lines[k[0]]?k[0]:Math.min(a,N.lines.length-1),s=N.lines[i].s,j=k&&k[0]===i?Math.min(k[1],s.length-1):s.length-1,at=k&&k[0]===i&&k[1]===j?k[2]:'end';last=[i,j];
-  if($('voice').hidden){place(i,j,j%2?'end':at);if(j%2&&typeof at==='number'){const n=$('lines').children[i].children[j];n.position=Math.min(at,n.lastOffset)}}else $('lines').children[i]?.scrollIntoView({block:'nearest'});
+  if($('voice').hidden){place(i,j,at)}else $('lines').children[i]?.scrollIntoView({block:'nearest'});
   drawList();return true}
 
 /* ---------- Beleška: red = [tekst, jednačina, tekst, jednačina, … tekst] ---------- */
@@ -559,11 +559,12 @@ function drawLine(line){
 function marks(){[...$('lines').children].forEach((L,i)=>{L.classList.toggle('only',N.lines[i]?.s.length===1);L.classList.toggle('first',i===0&&N.lines.length===1)})}
 /* Zaostale prazne jednačine sklanjaju se kad se beleška otvori i kad se pređe u drugi red. Ona ispred koje piše tekst („Rešenje: “) čeka da se popuni i ostaje. */
 function bezPraznih(l){const s=l.s;let ima=false;for(let j=s.length-2;j>0;j-=2)if(!s[j].trim()&&!s[j-1].trim()){s.splice(j-1,3,s[j+1]);ima=true}return ima}
-$('lines').addEventListener('focusin',e=>{const L=e.target.closest('.line'),D=[...$('lines').children];if(!L||!N||D.length!==N.lines.length)return;let ima=false;N.lines.forEach((l,i)=>{if(D[i]!==L&&bezPraznih(l)){D[i].replaceWith(drawLine(l));ima=true}});if(ima){marks();if($('voice').hidden)vat=null}});
+$('lines').addEventListener('focusin',e=>{const L=e.target.closest('.line'),D=[...$('lines').children];if(!L||!N||D.length!==N.lines.length||!N.lines.some((l,i)=>D[i]!==L&&l.s.some((v,j)=>j%2&&!v.trim()&&!l.s[j-1].trim())))return;let ima=false;commit();N.lines.forEach((l,i)=>{if(D[i]!==L&&bezPraznih(l)){D[i].replaceWith(drawLine(l));ima=true}});if(ima){hist[hi]=snapN(); /* sklanjanje praznih nije korak za ↶ i ne sme da pokvari ↷ */marks();if($('voice').hidden)vat=null}});
 function redraw(i){$('lines').children[i].replaceWith(drawLine(N.lines[i]));marks()}
 function place(i,j,at='end'){
   const L=$('lines').children[i];if(!L)return;const n=L.children[Math.min(j,N.lines[i].s.length-1)];
-  if(n.tagName==='MATH-FIELD'){if(!n.hasFocus()||document.activeElement!==n)waiting={n,keys:[],t:Date.now()};n.focus();n.position=at==='start'?0:n.lastOffset}
+  if(n.tagName==='MATH-FIELD'){if(!n.hasFocus()||document.activeElement!==n)waiting={n,keys:[],t:Date.now()};n.focus();const poz=at==='start'?0:typeof at==='number'?Math.min(at,n.lastOffset):n.lastOffset;n.position=poz;
+    /* tek ubačeno polje ume da ispusti fokus: proveri u sledećem kadru */if(document.activeElement!==n)requestAnimationFrame(()=>{if(n.isConnected&&!$('pad').hidden&&(document.activeElement===document.body||!document.activeElement)){n.focus();n.position=poz}})}
   else{n.focus();const len=n.textContent.length;caret(n,at==='start'?0:at==='end'?len:Math.min(at,len))}
   n.scrollIntoView({block:'nearest'});
 }
@@ -899,6 +900,8 @@ let dodir=0,meniT=null,pritisak=0;
 /* Taster radi čim se prst podigne. Ako se tastatura tada skloni, isti dodir bi „kliknuo“ i dugme koje se pojavi ispod (mikrofon ili Jednačina), pa se takav klik odbacuje. */
 document.addEventListener('pointerdown',()=>{pritisak=Date.now()},true);
 document.addEventListener('click',e=>{if(e.isTrusted&&dodir>=pritisak&&Date.now()-dodir<700&&!$('pad').contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
+/* Polje u kome se kucalo je zamenjeno (vraćanje, sklanjanje praznih): nastavi u onom koje je na istom mestu. */
+function imaPolje(){if(mf?.isConnected)return true;if(!N)return false;const L=$('lines').children,i=Math.min(last?.[0]??0,L.length-1),F=L[i]&&[...L[i].querySelectorAll('math-field')],n=F?.find(x=>idx(x)[1]>=(last?.[1]??0))||F?.at(-1);if(n){mf=n;n.focus();n.position=n.lastOffset;return true}$('pad').hidden=true;place(i,N.lines[i].s.length-1,'end');return false}
 function taster(b,f,L=[],ponavlja=false){
   b.type='button';b.tabIndex=-1;b.addEventListener('mousedown',e=>e.preventDefault());let id=null,t,M=null,iz=-1,x0=0;if(L.length||ponavlja)b.style.touchAction='none';
   const zat=()=>{clearTimeout(t);clearInterval(t);M?.remove();M=null;meniT=null;id=null};
@@ -906,13 +909,13 @@ function taster(b,f,L=[],ponavlja=false){
     if(ponavlja)t=setTimeout(()=>{id=-2;t=setInterval(()=>{if(!mf?.isConnected||!b.isConnected)return zat();f(true)},75)},420);
     else if(L.length)t=setTimeout(()=>{navigator.vibrate?.(8);iz=0;M=el('div',{id:'drz'},...L.map(([z])=>el('span',{textContent:z})));document.body.append(M);meniT=zat;const r=b.getBoundingClientRect(),w=M.offsetWidth;M.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-24))+'px';M.style.top=r.top-M.offsetHeight-6+'px';M.children[0].className='iz'},330)});
   b.addEventListener('pointermove',e=>{if(e.pointerId!==id||!M)return;const X=[...M.children],q=X.map(n=>n.getBoundingClientRect());let n=q.findIndex(r=>e.clientX<r.right);if(n<0)n=X.length-1;iz=Math.abs(e.clientX-x0)<14?0:n;if(e.clientY>b.getBoundingClientRect().bottom+30)iz=-1;X.forEach((n,i)=>n.className=i===iz?'iz':'')});
-  b.addEventListener('pointerup',e=>{b.classList.remove('dole');if(e.pointerType==='mouse')return;dodir=Date.now();const moj=e.pointerId===id,m=M,k=iz,r=b.getBoundingClientRect(),unutra=e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12;zat();if(!moj||!mf?.isConnected)return;if(m){if(k>=0)L[k][1]()}else if(unutra)f()});
+  b.addEventListener('pointerup',e=>{b.classList.remove('dole');if(e.pointerType==='mouse')return;dodir=Date.now();const moj=e.pointerId===id,m=M,k=iz,r=b.getBoundingClientRect(),unutra=e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12;zat();if(!moj||!imaPolje())return;if(m){if(k>=0)L[k][1]()}else if(unutra)f()});
   b.addEventListener('pointercancel',()=>{b.classList.remove('dole');zat()});b.addEventListener('contextmenu',e=>e.preventDefault());
-  b.addEventListener('click',()=>{if(Date.now()-dodir<700)return;if(mf?.isConnected)f()});return b}
+  b.addEventListener('click',()=>{if(Date.now()-dodir<700)return;if(imaPolje())f()});return b}
 const tast=(c,f)=>{const L=srodni(c),b=taster(el('button',{textContent:c==='-'?'−':c}),f||(()=>press(c)),L);if(L.length&&touch&&!/\d/.test(c)){const m=el('i',{textContent:L[0][0]});m.setAttribute('aria-hidden','true');b.append(m)}b.setAttribute('aria-label',{'²':'na kvadrat','√':'koren','·':'puta','^':'stepen','_':'indeks','/':'razlomak'}[c]||c);return b};
-let padV='';addEventListener('resize',()=>{if(!$('pad').hidden&&padV&&padV!==innerWidth+'x'+(vodor()?1:0))drawPad()});
+let padV='';addEventListener('resize',()=>{requestAnimationFrame(()=>{const a=document.activeElement;if(a?.closest?.('.line'))a.scrollIntoView({block:'nearest'})});if(!$('pad').hidden&&padV&&padV!==innerWidth+'x'+(vodor()?1:0))drawPad()});
 let padP='';function showPad(){if($('pad').hidden||padP!==N.subject){padP=N.subject;$('pad').hidden=false;drawPad();if(touch&&!localStorage.getItem('ucenje.drz')){localStorage.setItem('ucenje.drz','1');toast('Duži pritisak daje srodne znakove: 1 daje x₁, = daje ≠, a daje α.')}}}
-const hold=(b,f)=>{b.type='button';b.tabIndex=-1;b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{if(mf?.isConnected)f()});return b};
+const hold=(b,f)=>{b.type='button';b.tabIndex=-1;b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{if(imaPolje())f()});return b};
 /* Znakovi čiji oblik sam ne kaže šta rade crtaju se kao mali primer. */
 const PRIMER={frac:'\\frac{a}{b}',box:'\\boxed{x}',cancel:'\\cancel{x}',under:'\\underbrace{ab}_{n}',ddx:'\\frac{d}{dx}',d2:'\\frac{d^2}{dx^2}',pdx:'\\frac{\\partial}{\\partial x}',at:'f\\,|_{a}'};
 /* Dug pritisak na simbol pokaže kako se zove i ništa ne upisuje. */
@@ -1365,6 +1368,8 @@ function newSubject(){
 let vmode='auto',tpos=0,vtip=null,dict=null,micOn=false; /* tpos = kursor u poslednjem tekstu */
 document.addEventListener('selectionchange',()=>{const a=document.activeElement;if(a?.classList.contains('t')&&$('lines').contains(a))tpos=caretAt(a)[0]});
 $('lines').addEventListener('focusin',()=>{if(!$('voice').hidden)setTimeout(drawVoice)});
+/* tastatura se otvara i zatvara, pa red u kome se piše ume da ostane van vidljivog dela */
+$('lines').addEventListener('focusin',e=>{if(touch)setTimeout(()=>{if(document.activeElement===e.target)e.target.scrollIntoView({block:'nearest'})},80)});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Claude aplikacija nema pregledačevo prepoznavanje govora, a u Chrome-u ono razume srpski, pa tamo ide prvo. */
 const APPWIN=!!window.claude?.use&&/Electron|Claude/i.test(navigator.userAgent);let srBad=!SR||APPWIN,dictBad='';
