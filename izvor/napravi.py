@@ -13,7 +13,7 @@ for ime, stil, uzorak, naziv in (('literata', 'opsz.css', '*-opsz-normal.woff2',
     css += (font / stil).read_text().replace(naziv + ' Variable', naziv).replace('./files/', 'fonts/')
 (out / 'lib/pismo.css').write_text(css)
 (here / 'racun.js').write_text(''.join(f.read_text() for f in sorted((here / 'racun').glob('[0-9]*.js'))))  # računanje je pisano u delovima
-for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
+for f in ('formule.js', 'govor.js', 'racun.js', 'grafik.js', 'kola.js', 'kola2.js', 'predlozi.js', 'slika.js', 'kopija.js', 'gemini.js', 'sync-github.js'): shutil.copyfile(here / f, out / f)
 for f in (here / 'ikone').iterdir(): shutil.copyfile(f, out / f.name)
 h = (here / 'index.html').read_text()
 def rep(a, b):
@@ -24,7 +24,7 @@ h = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>', '<li
 rep('https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js', 'lib/mathlive.min.js')
 rep('https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive-static.css', 'lib/mathlive-static.css')
 rep("'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts'", "new URL('lib/fonts',location.href).href")
-rep('<script src="formule.js"></script>', '<script src="formule.js"></script>\n<script src="sync-github.js"></script>')
+rep('<script src="formule.js"></script>', '<script src="formule.js"></script>\n<script src="sync-github.js"></script>\n<script src="gemini.js"></script>')
 assert 'https://cdn' not in h and 'googleapis' not in h
 (out / 'index.html').write_text(h)
 (out / 'manifest.webmanifest').write_text(json.dumps({'name': 'scriptmachine', 'short_name': 'scriptmachine', 'description': 'Sveska za jednačine', 'lang': 'sr-Latn', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#061a2d', 'theme_color': '#061a2d',
